@@ -1,0 +1,902 @@
+[
+  {
+    "id": 1,
+    "category": "vzpominka",
+    "text": "Jaká je tvoje nejoblíbenější vzpomínka na naše první rande?"
+  },
+  {
+    "id": 2,
+    "category": "vtipna",
+    "text": "Jaké jídlo bys dokázal/a jíst každý den po celý rok, aniž by tě omrzelo?"
+  },
+  {
+    "id": 3,
+    "category": "hypoteticka",
+    "text": "Kdybys mohl/a žít v jakékoliv zemi na světě, kterou bys vybral/a?"
+  },
+  {
+    "id": 4,
+    "category": "radeji",
+    "text": "Co bys raději: hory, nebo moře?"
+  },
+  {
+    "id": 5,
+    "category": "hluboka",
+    "text": "Co tě v poslední době nejvíc naplňuje?"
+  },
+  {
+    "id": 6,
+    "category": "vzpominka",
+    "text": "Co sis o mně pomyslel/a, když jsi mě viděl/a poprvé?"
+  },
+  {
+    "id": 7,
+    "category": "vtipna",
+    "text": "Kdyby ses měl/a přejmenovat na jedno jídlo z jídelního lístku, jaké by to bylo?"
+  },
+  {
+    "id": 8,
+    "category": "hypoteticka",
+    "text": "Kdybys měl/a na jeden den stroj času, kam a do jaké doby by ses vydal/a?"
+  },
+  {
+    "id": 9,
+    "category": "radeji",
+    "text": "Co bys raději: umět létat, nebo být neviditelný/á?"
+  },
+  {
+    "id": 10,
+    "category": "hluboka",
+    "text": "Kdy ses naposledy cítil/a opravdu hrdý/á sám/sama na sebe?"
+  },
+  {
+    "id": 11,
+    "category": "vzpominka",
+    "text": "Které jídlo, co jsme spolu jedli, si pamatuješ nejvíc?"
+  },
+  {
+    "id": 12,
+    "category": "vtipna",
+    "text": "Jakou písničku si zpíváš, když si myslíš, že tě nikdo neslyší?"
+  },
+  {
+    "id": 13,
+    "category": "hypoteticka",
+    "text": "Kdybys vyhrál/a 10 milionů, co bys udělal/a jako první?"
+  },
+  {
+    "id": 14,
+    "category": "radeji",
+    "text": "Co bys raději: snídani do postele, nebo večeři při svíčkách?"
+  },
+  {
+    "id": 15,
+    "category": "hluboka",
+    "text": "Co bys chtěl/a, abych o tobě věděl/a, ale ještě jsi mi to neřekl/a?"
+  },
+  {
+    "id": 16,
+    "category": "vzpominka",
+    "text": "Jaký byl náš nejlepší společný výlet?"
+  },
+  {
+    "id": 17,
+    "category": "vtipna",
+    "text": "Jaký je tvůj nejzbytečnější talent?"
+  },
+  {
+    "id": 18,
+    "category": "hypoteticka",
+    "text": "Kdybys mohl/a mít jednu superschopnost, která by to byla?"
+  },
+  {
+    "id": 19,
+    "category": "radeji",
+    "text": "Co bys raději: celý den v pyžamu, nebo celý den na výletě?"
+  },
+  {
+    "id": 20,
+    "category": "hluboka",
+    "text": "Jakou moji vlastnost máš nejradši?"
+  },
+  {
+    "id": 21,
+    "category": "vzpominka",
+    "text": "Kdy ses se mnou nejvíc nasmál/a?"
+  },
+  {
+    "id": 22,
+    "category": "vtipna",
+    "text": "Které zvíře podle tebe nejlépe vystihuje moji ranní náladu?"
+  },
+  {
+    "id": 23,
+    "category": "hypoteticka",
+    "text": "Kdybychom spolu měli rok volna, co bychom dělali?"
+  },
+  {
+    "id": 24,
+    "category": "radeji",
+    "text": "Co bys raději: už nikdy nejíst čokoládu, nebo už nikdy nepít kávu?"
+  },
+  {
+    "id": 25,
+    "category": "hluboka",
+    "text": "Čeho se v životě bojíš nejvíc?"
+  },
+  {
+    "id": 26,
+    "category": "vzpominka",
+    "text": "Jakou písničku máš spojenou se mnou?"
+  },
+  {
+    "id": 27,
+    "category": "vtipna",
+    "text": "Co nejdivnějšího máš právě teď v batohu, kabelce nebo kapse?"
+  },
+  {
+    "id": 28,
+    "category": "hypoteticka",
+    "text": "Kdyby ses mohl/a přes noc naučit dokonale jeden jazyk, který by to byl?"
+  },
+  {
+    "id": 29,
+    "category": "radeji",
+    "text": "Co bys raději: žít ve velkém městě, nebo na vesnici?"
+  },
+  {
+    "id": 30,
+    "category": "hluboka",
+    "text": "Co pro tebe znamená domov?"
+  },
+  {
+    "id": 31,
+    "category": "vzpominka",
+    "text": "Která naše společná fotka je tvoje nejoblíbenější?"
+  },
+  {
+    "id": 32,
+    "category": "vtipna",
+    "text": "Kdybys musel/a týden mluvit jen hláškami z jednoho filmu, který film si vybereš?"
+  },
+  {
+    "id": 33,
+    "category": "hypoteticka",
+    "text": "Kdybys mohl/a strávit den v těle zvířete, které by to bylo?"
+  },
+  {
+    "id": 34,
+    "category": "radeji",
+    "text": "Co bys raději: znát budoucnost, nebo změnit minulost?"
+  },
+  {
+    "id": 35,
+    "category": "hluboka",
+    "text": "Jak poznáš, že tě mám rád/a, i když to neřeknu nahlas?"
+  },
+  {
+    "id": 36,
+    "category": "vzpominka",
+    "text": "Jaký byl tvůj nejkrásnější den v dětství?"
+  },
+  {
+    "id": 37,
+    "category": "vtipna",
+    "text": "Jaká je nejtrapnější věc, která se ti kdy stala na veřejnosti?"
+  },
+  {
+    "id": 38,
+    "category": "hypoteticka",
+    "text": "Kdybys musel/a do konce života jíst jen jednu kuchyni, kterou?"
+  },
+  {
+    "id": 39,
+    "category": "radeji",
+    "text": "Co bys raději: zimu bez sněhu, nebo léto bez slunce?"
+  },
+  {
+    "id": 40,
+    "category": "hluboka",
+    "text": "Co tě naučil nejtěžší rok tvého života?"
+  },
+  {
+    "id": 41,
+    "category": "vzpominka",
+    "text": "Čím jsi jako dítě chtěl/a být, až vyrosteš?"
+  },
+  {
+    "id": 42,
+    "category": "vtipna",
+    "text": "Jak by se jmenoval můj superhrdinský alter ego?"
+  },
+  {
+    "id": 43,
+    "category": "hypoteticka",
+    "text": "Kdybys mohl/a změnit jednu věc na světě, co by to bylo?"
+  },
+  {
+    "id": 44,
+    "category": "radeji",
+    "text": "Co bys raději: mluvit se zvířaty, nebo mluvit všemi jazyky?"
+  },
+  {
+    "id": 45,
+    "category": "hluboka",
+    "text": "Co bys poradil/a svému patnáctiletému já?"
+  },
+  {
+    "id": 46,
+    "category": "vzpominka",
+    "text": "Na kterou naši společnou hloupost vzpomínáš nejradši?"
+  },
+  {
+    "id": 47,
+    "category": "vtipna",
+    "text": "Kterou domácí práci bys nejradši navždy předal/a robotovi?"
+  },
+  {
+    "id": 48,
+    "category": "hypoteticka",
+    "text": "Kdybys mohl/a povečeřet s kýmkoliv z historie, kdo by to byl?"
+  },
+  {
+    "id": 49,
+    "category": "radeji",
+    "text": "Co bys raději: roadtrip autem, nebo cestu vlakem napříč Evropou?"
+  },
+  {
+    "id": 50,
+    "category": "hluboka",
+    "text": "V čem se chceš za příštích pět let nejvíc posunout?"
+  },
+  {
+    "id": 51,
+    "category": "vzpominka",
+    "text": "Jaký je nejlepší dárek, který jsem ti kdy dal/a?"
+  },
+  {
+    "id": 52,
+    "category": "vtipna",
+    "text": "Jaké emoji nejlépe vystihuje tvůj dnešní den?"
+  },
+  {
+    "id": 53,
+    "category": "hypoteticka",
+    "text": "Kdybychom si spolu otevřeli podnik, co by to bylo?"
+  },
+  {
+    "id": 54,
+    "category": "radeji",
+    "text": "Co bys raději: kino, nebo večer s deskovkami?"
+  },
+  {
+    "id": 55,
+    "category": "hluboka",
+    "text": "Co ti na našem vztahu dává největší pocit bezpečí?"
+  },
+  {
+    "id": 56,
+    "category": "vzpominka",
+    "text": "Kdy jsi poprvé věděl/a, že to se mnou myslíš vážně?"
+  },
+  {
+    "id": 57,
+    "category": "vtipna",
+    "text": "Kdyby náš vztah byl film, jaký by měl název?"
+  },
+  {
+    "id": 58,
+    "category": "hypoteticka",
+    "text": "Kdybys měl/a zítra začít úplně novou kariéru, jakou?"
+  },
+  {
+    "id": 59,
+    "category": "radeji",
+    "text": "Co bys raději: do konce života jen pizzu, nebo jen sushi?"
+  },
+  {
+    "id": 60,
+    "category": "hluboka",
+    "text": "Za co jsi dnes vděčný/á?"
+  },
+  {
+    "id": 61,
+    "category": "vzpominka",
+    "text": "Jaká vůně ti připomíná dětství?"
+  },
+  {
+    "id": 62,
+    "category": "vtipna",
+    "text": "Jaký zlozvyk máš, ale nerad/a ho přiznáváš?"
+  },
+  {
+    "id": 63,
+    "category": "hypoteticka",
+    "text": "Kdybys mohl/a jeden den v roce zažívat pořád dokola, který by to byl?"
+  },
+  {
+    "id": 64,
+    "category": "radeji",
+    "text": "Co bys raději: vstávat každý den v pět ráno, nebo chodit spát ve dvě?"
+  },
+  {
+    "id": 65,
+    "category": "hluboka",
+    "text": "Jaký kompliment ti utkvěl v paměti nejvíc?"
+  },
+  {
+    "id": 66,
+    "category": "vzpominka",
+    "text": "Kterou naši konverzaci si pamatuješ dodnes?"
+  },
+  {
+    "id": 67,
+    "category": "vtipna",
+    "text": "Co bys dělal/a, kdybys byl/a jeden den neviditelný/á?"
+  },
+  {
+    "id": 68,
+    "category": "hypoteticka",
+    "text": "Kdybys mohl/a žít v jakémkoliv filmu nebo knize, ve kterém?"
+  },
+  {
+    "id": 69,
+    "category": "radeji",
+    "text": "Co bys raději: osobního kuchaře, nebo osobního řidiče?"
+  },
+  {
+    "id": 70,
+    "category": "hluboka",
+    "text": "Co je pro tebe důležitější – svoboda, nebo jistota?"
+  },
+  {
+    "id": 71,
+    "category": "vzpominka",
+    "text": "Na které místo, kde jsme spolu byli, by ses chtěl/a vrátit?"
+  },
+  {
+    "id": 72,
+    "category": "vtipna",
+    "text": "Které jídlo je podle tebe nejvíc přeceňované?"
+  },
+  {
+    "id": 73,
+    "category": "hypoteticka",
+    "text": "Kdyby ses mohl/a během jediné noci naučit jakékoliv umění, co by to bylo?"
+  },
+  {
+    "id": 74,
+    "category": "radeji",
+    "text": "Co bys raději: dovolenou ve stanu, nebo v luxusním hotelu?"
+  },
+  {
+    "id": 75,
+    "category": "hluboka",
+    "text": "Kdy se cítíš nejvíc sám/sama sebou?"
+  },
+  {
+    "id": 76,
+    "category": "vzpominka",
+    "text": "Jaký byl tvůj první dojem z mojí rodiny nebo kamarádů?"
+  },
+  {
+    "id": 77,
+    "category": "vtipna",
+    "text": "Jaký zvuk tě dokáže spolehlivě vytočit?"
+  },
+  {
+    "id": 78,
+    "category": "hypoteticka",
+    "text": "Kdybychom vyhráli týdenní zájezd kamkoliv, kam pojedeme?"
+  },
+  {
+    "id": 79,
+    "category": "radeji",
+    "text": "Co bys raději: pejska, nebo kočku?"
+  },
+  {
+    "id": 80,
+    "category": "hluboka",
+    "text": "Co bys chtěl/a, aby o tobě lidé říkali, když nejsi v místnosti?"
+  },
+  {
+    "id": 81,
+    "category": "vzpominka",
+    "text": "Kdy jsme spolu zažili největší dobrodružství?"
+  },
+  {
+    "id": 82,
+    "category": "vtipna",
+    "text": "Kdybys mohl/a mít jedno zvíře jako osobního asistenta, které by to bylo a co by dělalo?"
+  },
+  {
+    "id": 83,
+    "category": "hypoteticka",
+    "text": "Kdybys mohl/a mít jakýkoliv dům, jak by vypadal?"
+  },
+  {
+    "id": 84,
+    "category": "radeji",
+    "text": "Co bys raději: život bez hudby, nebo bez filmů?"
+  },
+  {
+    "id": 85,
+    "category": "hluboka",
+    "text": "Jaký sen jsi zatím odložil/a, ale pořád na něj myslíš?"
+  },
+  {
+    "id": 86,
+    "category": "vzpominka",
+    "text": "Jaký byl první film nebo seriál, který jsme spolu viděli?"
+  },
+  {
+    "id": 87,
+    "category": "vtipna",
+    "text": "Jaký je tvůj nejoblíbenější nezdravý snack?"
+  },
+  {
+    "id": 88,
+    "category": "hypoteticka",
+    "text": "Kdyby zítra zmizel internet, co by ti chybělo nejvíc?"
+  },
+  {
+    "id": 89,
+    "category": "radeji",
+    "text": "Co bys raději: překvapení, nebo všechno naplánované?"
+  },
+  {
+    "id": 90,
+    "category": "hluboka",
+    "text": "Co ti chybí nejvíc, když nejsme spolu?"
+  },
+  {
+    "id": 91,
+    "category": "vzpominka",
+    "text": "Kdy jsem tě nejvíc překvapil/a?"
+  },
+  {
+    "id": 92,
+    "category": "vtipna",
+    "text": "Na jakou otázku odpovídáš tak často, že bys na ni nejradši nosil/a cedulku?"
+  },
+  {
+    "id": 93,
+    "category": "hypoteticka",
+    "text": "Kdybys mohl/a dostat odpověď na jednu otázku o budoucnosti, na jakou?"
+  },
+  {
+    "id": 94,
+    "category": "radeji",
+    "text": "Co bys raději: sladké, nebo slané?"
+  },
+  {
+    "id": 95,
+    "category": "hluboka",
+    "text": "Jak vypadá tvůj ideální obyčejný den za deset let?"
+  },
+  {
+    "id": 96,
+    "category": "vzpominka",
+    "text": "Jaký okamžik s námi se ti vybaví jako první, když zavřeš oči?"
+  },
+  {
+    "id": 97,
+    "category": "vtipna",
+    "text": "Jaká písnička by ti hrála, kdybys vcházel/a do místnosti jako wrestler?"
+  },
+  {
+    "id": 98,
+    "category": "hypoteticka",
+    "text": "Kdybys mohl/a vymazat jednu vzpomínku, udělal/a bys to? Kterou?"
+  },
+  {
+    "id": 99,
+    "category": "radeji",
+    "text": "Co bys raději: tichý večer doma, nebo velkou párty?"
+  },
+  {
+    "id": 100,
+    "category": "hluboka",
+    "text": "V čem jsem tě nejvíc změnil/a?"
+  },
+  {
+    "id": 101,
+    "category": "vzpominka",
+    "text": "Jaká byla tvoje nejoblíbenější hračka?"
+  },
+  {
+    "id": 102,
+    "category": "vtipna",
+    "text": "Kterou celebritu bys pozval/a na večeři a proč by to byla katastrofa?"
+  },
+  {
+    "id": 103,
+    "category": "hypoteticka",
+    "text": "Kdyby ses mohl/a stát expertem na cokoliv, na co?"
+  },
+  {
+    "id": 104,
+    "category": "radeji",
+    "text": "Co bys raději: safari v Africe, nebo polární záři na severu?"
+  },
+  {
+    "id": 105,
+    "category": "hluboka",
+    "text": "Na co se v naší společné budoucnosti těšíš nejvíc?"
+  },
+  {
+    "id": 106,
+    "category": "vzpominka",
+    "text": "Na kterou učitelku nebo učitele nejradši vzpomínáš a proč?"
+  },
+  {
+    "id": 107,
+    "category": "vtipna",
+    "text": "Jaká je nejdivnější kombinace jídla, kterou máš rád/a?"
+  },
+  {
+    "id": 108,
+    "category": "hypoteticka",
+    "text": "Kdybys mohl/a žít v jakékoliv době, která by to byla?"
+  },
+  {
+    "id": 109,
+    "category": "radeji",
+    "text": "Co bys raději: umět skvěle zpívat, nebo skvěle tančit?"
+  },
+  {
+    "id": 110,
+    "category": "hluboka",
+    "text": "Kdy jsi naposledy plakal/a a proč?"
+  },
+  {
+    "id": 111,
+    "category": "vzpominka",
+    "text": "Jaké bylo tvoje nejlepší léto?"
+  },
+  {
+    "id": 112,
+    "category": "vtipna",
+    "text": "Kdybys musel/a zítra otevřít obchod, co by se v něm prodávalo?"
+  },
+  {
+    "id": 113,
+    "category": "hypoteticka",
+    "text": "Kdybys musel/a měsíc přežít na pustém ostrově, jaké tři věci by sis vzal/a?"
+  },
+  {
+    "id": 114,
+    "category": "radeji",
+    "text": "Co bys raději: ručně psaný dopis, nebo dlouhou hlasovou zprávu?"
+  },
+  {
+    "id": 115,
+    "category": "hluboka",
+    "text": "Co tě nejrychleji uklidní, když je ti těžko?"
+  },
+  {
+    "id": 116,
+    "category": "vzpominka",
+    "text": "Co nejbláznivějšího jsi udělal/a jako teenager?"
+  },
+  {
+    "id": 117,
+    "category": "vtipna",
+    "text": "Jakou běžnou věc děláš úplně jinak než ostatní lidi?"
+  },
+  {
+    "id": 118,
+    "category": "hypoteticka",
+    "text": "Kdybys mohl/a mít jakéhokoliv mazlíčka bez omezení, jakého?"
+  },
+  {
+    "id": 119,
+    "category": "radeji",
+    "text": "Co bys raději: vařit, nebo uklízet?"
+  },
+  {
+    "id": 120,
+    "category": "hluboka",
+    "text": "Kterou hodnotu bys jednou chtěl/a předat svým dětem?"
+  },
+  {
+    "id": 121,
+    "category": "vzpominka",
+    "text": "Jaký byl náš nejromantičtější okamžik?"
+  },
+  {
+    "id": 122,
+    "category": "vtipna",
+    "text": "Jaký je tvůj spánkový styl – hvězdice, klubíčko, nebo naprostý chaos?"
+  },
+  {
+    "id": 123,
+    "category": "hypoteticka",
+    "text": "Kdybys dostal/a jeden den, kdy se nic nepočítá, co bys dělal/a?"
+  },
+  {
+    "id": 124,
+    "category": "radeji",
+    "text": "Co bys raději: mít každý den o hodinu víc času, nebo o polovinu víc energie?"
+  },
+  {
+    "id": 125,
+    "category": "hluboka",
+    "text": "Co je podle tebe naší největší silou jako páru?"
+  },
+  {
+    "id": 126,
+    "category": "vzpominka",
+    "text": "Jak jsme se usmířili po naší největší hádce?"
+  },
+  {
+    "id": 127,
+    "category": "vtipna",
+    "text": "Kterou pohádkovou postavu ti nejvíc připomínám?"
+  },
+  {
+    "id": 128,
+    "category": "hypoteticka",
+    "text": "Kdybychom spolu napsali knihu, o čem by byla?"
+  },
+  {
+    "id": 129,
+    "category": "radeji",
+    "text": "Co bys raději: znovu prožít náš první den, nebo vidět náš den za deset let?"
+  },
+  {
+    "id": 130,
+    "category": "hluboka",
+    "text": "Na čem bychom jako pár mohli ještě zapracovat?"
+  },
+  {
+    "id": 131,
+    "category": "vzpominka",
+    "text": "Jakou úplně první zprávu jsem ti kdy poslal/a?"
+  },
+  {
+    "id": 132,
+    "category": "vtipna",
+    "text": "Co by o tobě řekla tvoje lednička, kdyby uměla mluvit?"
+  },
+  {
+    "id": 133,
+    "category": "hypoteticka",
+    "text": "Kdybys měl/a vlastní ostrov, jak by se jmenoval a co by na něm bylo?"
+  },
+  {
+    "id": 134,
+    "category": "radeji",
+    "text": "Co bys raději: deštivou neděli v posteli, nebo slunečnou neděli na horách?"
+  },
+  {
+    "id": 135,
+    "category": "hluboka",
+    "text": "Kdo tě v životě nejvíc ovlivnil?"
+  },
+  {
+    "id": 136,
+    "category": "vzpominka",
+    "text": "Které Vánoce nebo svátky byly tvoje nejhezčí?"
+  },
+  {
+    "id": 137,
+    "category": "vtipna",
+    "text": "Jaký je nejhorší dárek, který jsi kdy dostal/a?"
+  },
+  {
+    "id": 138,
+    "category": "hypoteticka",
+    "text": "Kdybys mohl/a splnit jedno přání jen mně, co by to bylo?"
+  },
+  {
+    "id": 139,
+    "category": "radeji",
+    "text": "Co bys raději: vrátit se na den do dětství, nebo se na den podívat do stáří?"
+  },
+  {
+    "id": 140,
+    "category": "hluboka",
+    "text": "Jakou chybu z minulosti už sis odpustil/a?"
+  },
+  {
+    "id": 141,
+    "category": "vzpominka",
+    "text": "Kde jsme se poprvé políbili a co si z toho pamatuješ?"
+  },
+  {
+    "id": 142,
+    "category": "vtipna",
+    "text": "Jakou úplně zbytečnou věc by sis koupil/a jako první po výhře v loterii?"
+  },
+  {
+    "id": 143,
+    "category": "hypoteticka",
+    "text": "Kdybys mohl/a navždy vynechat jedno roční období, které?"
+  },
+  {
+    "id": 144,
+    "category": "radeji",
+    "text": "Co bys raději: malý byt v centru, nebo dům se zahradou za městem?"
+  },
+  {
+    "id": 145,
+    "category": "hluboka",
+    "text": "Jak si představuješ štěstí?"
+  },
+  {
+    "id": 146,
+    "category": "vzpominka",
+    "text": "Jaký náš společný rituál máš nejradši?"
+  },
+  {
+    "id": 147,
+    "category": "vtipna",
+    "text": "Jaký je tvůj tajný seriál nebo pořad, za který se trochu stydíš?"
+  },
+  {
+    "id": 148,
+    "category": "hypoteticka",
+    "text": "Kdyby ses mohl/a jednou denně teleportovat, kam bys chodil/a?"
+  },
+  {
+    "id": 149,
+    "category": "radeji",
+    "text": "Co bys raději: celý den bez telefonu, nebo celý den bez jídla?"
+  },
+  {
+    "id": 150,
+    "category": "hluboka",
+    "text": "Co pro tebe znamená být dobrým partnerem nebo partnerkou?"
+  },
+  {
+    "id": 151,
+    "category": "vzpominka",
+    "text": "Co jsi dělal/a rok předtím, než jsme se poznali?"
+  },
+  {
+    "id": 152,
+    "category": "vtipna",
+    "text": "Jakou máš nejpodivnější pověru nebo rituál?"
+  },
+  {
+    "id": 153,
+    "category": "hypoteticka",
+    "text": "Kdybys mohl/a vědět, co si o tobě myslí ostatní, chtěl/a bys to?"
+  },
+  {
+    "id": 154,
+    "category": "radeji",
+    "text": "Co bys raději: koncert oblíbené kapely, nebo večeři s oblíbeným hercem?"
+  },
+  {
+    "id": 155,
+    "category": "hluboka",
+    "text": "Jaká malá věc ti dokáže zachránit celý den?"
+  },
+  {
+    "id": 156,
+    "category": "vzpominka",
+    "text": "Která kniha nebo film tě v dětství nejvíc ovlivnily?"
+  },
+  {
+    "id": 157,
+    "category": "vtipna",
+    "text": "Kdybys byl/a jídlo, jaké bys byl/a a proč?"
+  },
+  {
+    "id": 158,
+    "category": "hypoteticka",
+    "text": "Kdybys mohl/a navždy přeskočit jednu povinnost, kterou?"
+  },
+  {
+    "id": 159,
+    "category": "radeji",
+    "text": "Co bys raději: domácí knihovnu, nebo domácí kino?"
+  },
+  {
+    "id": 160,
+    "category": "hluboka",
+    "text": "Čím chceš, aby byl tenhle rok výjimečný?"
+  },
+  {
+    "id": 161,
+    "category": "vzpominka",
+    "text": "Jaký byl tvůj nejhorší účes v životě?"
+  },
+  {
+    "id": 162,
+    "category": "vtipna",
+    "text": "Jak by zněl můj inzerát na seznamce, kdybys ho psal/a ty?"
+  },
+  {
+    "id": 163,
+    "category": "hypoteticka",
+    "text": "Kdybys mohl/a mít jakoukoliv práci bez ohledu na peníze, jakou?"
+  },
+  {
+    "id": 164,
+    "category": "radeji",
+    "text": "Co bys raději: zmrzlinu v zimě, nebo horkou čokoládu v létě?"
+  },
+  {
+    "id": 165,
+    "category": "hluboka",
+    "text": "Co tě zatím naše odloučení naučilo?"
+  },
+  {
+    "id": 166,
+    "category": "vzpominka",
+    "text": "Který náš interní vtip máš nejradši?"
+  },
+  {
+    "id": 167,
+    "category": "vtipna",
+    "text": "Kvůli jaké největší blbosti jsme se kdy pohádali?"
+  },
+  {
+    "id": 168,
+    "category": "hypoteticka",
+    "text": "Kdybychom spolu měli psa, jak by se jmenoval?"
+  },
+  {
+    "id": 169,
+    "category": "radeji",
+    "text": "Co bys raději: umět opravit cokoliv, nebo uvařit cokoliv?"
+  },
+  {
+    "id": 170,
+    "category": "hluboka",
+    "text": "Co děláš, když se ti po mně stýská?"
+  },
+  {
+    "id": 171,
+    "category": "vzpominka",
+    "text": "Jak jsi prožil/a poslední den před naším rozloučením?"
+  },
+  {
+    "id": 172,
+    "category": "vtipna",
+    "text": "Jakou větu podle tebe říkám nejčastěji?"
+  },
+  {
+    "id": 173,
+    "category": "hypoteticka",
+    "text": "Kdybys mohl/a uspořádat dokonalou oslavu, jak by vypadala?"
+  },
+  {
+    "id": 174,
+    "category": "radeji",
+    "text": "Co bys raději: vánoční trhy, nebo letní festival?"
+  },
+  {
+    "id": 175,
+    "category": "hluboka",
+    "text": "V jaké chvíli ses do mě zamiloval/a?"
+  },
+  {
+    "id": 176,
+    "category": "vzpominka",
+    "text": "Které místo v našem městě je pro tebe nejvíc „naše“?"
+  },
+  {
+    "id": 177,
+    "category": "vtipna",
+    "text": "Jakou přezdívku bys mi dal/a, kdybys mě musel/a pojmenovat podle mého nejhoršího zvyku?"
+  },
+  {
+    "id": 178,
+    "category": "hypoteticka",
+    "text": "Kdybychom se dnes potkali úplně poprvé, jakou první větu bys mi řekl/a?"
+  },
+  {
+    "id": 179,
+    "category": "radeji",
+    "text": "Co bys raději: dostat kytku, nebo dobré jídlo?"
+  },
+  {
+    "id": 180,
+    "category": "hluboka",
+    "text": "Co bys chtěl/a, abychom spolu nikdy nepřestali dělat?"
+  }
+]

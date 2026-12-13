@@ -1,0 +1,27 @@
+export const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
+export const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "";
+/** Výchozí období – použije se, dokud si ho nenastavíte v aplikaci (Profil → Období odloučení). */
+export const DEFAULT_START_DATE = process.env.NEXT_PUBLIC_START_DATE || "2027-01-01";
+export const DEFAULT_END_DATE = process.env.NEXT_PUBLIC_END_DATE || "2027-06-30";
+export const TIMEZONE = process.env.NEXT_PUBLIC_TIMEZONE || "Europe/Prague";
+
+export const isConfigured = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
+
+export const REACTIONS = ["❤️", "😂", "🥺", "🔥"] as const;
+export type Reaction = (typeof REACTIONS)[number];
+
+export const WISH_CATEGORIES = [
+  { id: "jidlo", label: "Jídlo", emoji: "🍝" },
+  { id: "vylet", label: "Výlet", emoji: "🏔️" },
+  { id: "rande", label: "Rande", emoji: "🌹" },
+  { id: "doma", label: "Doma", emoji: "🛋️" },
+  { id: "jine", label: "Jiné", emoji: "✨" },
+] as const;
+
+export const MOOD_LABELS = [
+  "Otevři, až budeš mít blbý den",
+  "Otevři, až se ti bude stýskat",
+  "Otevři, až budeš potřebovat zvednout náladu",
+  "Otevři, až nebudeš moct usnout",
+  "Otevři, až budeš mít důvod slavit",
+];

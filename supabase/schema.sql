@@ -31,6 +31,8 @@ create table if not exists public.profiles (
   partner_id   uuid references public.profiles(id) on delete set null,
   created_at   timestamptz not null default now()
 );
+-- Rod pro správné české tvary ("odpověděl" / "odpověděla")
+alter table public.profiles add column if not exists gender text check (gender in ('m', 'f'));
 
 -- Automatické založení profilu při vytvoření uživatele v Auth
 create or replace function public.handle_new_user()
@@ -94,9 +96,9 @@ drop policy if exists "profiles_update_own" on public.profiles;
 create policy "profiles_update_own" on public.profiles for update to authenticated
   using (id = auth.uid()) with check (id = auth.uid());
 
--- Uživatel smí měnit jen jméno a avatar, nikdy partner_id
+-- Uživatel smí měnit jen jméno, avatar a rod, nikdy partner_id
 revoke update on public.profiles from authenticated, anon;
-grant  update (display_name, avatar_url) on public.profiles to authenticated;
+grant  update (display_name, avatar_url, gender) on public.profiles to authenticated;
 
 -- ---------------------------------------------------------------------
 -- 2) UVÍTACÍ OBRAZOVKA – vzkaz + fotka od partnera
@@ -456,6 +458,33 @@ create policy "wishlist_delete" on public.wishlist_items for delete to authentic
   using (public.is_member());
 
 -- ---------------------------------------------------------------------
+-- 6b) NASTAVENÍ DVOJICE – období odloučení (upravitelné v aplikaci)
+-- ---------------------------------------------------------------------
+create table if not exists public.app_settings (
+  id         int primary key default 1 check (id = 1),   -- vždy jen jeden řádek
+  start_date date not null,
+  end_date   date not null,
+  updated_by uuid references public.profiles(id) on delete set null,
+  updated_at timestamptz not null default now(),
+  check (end_date > start_date)
+);
+insert into public.app_settings (id, start_date, end_date)
+values (1, current_date, current_date + 180)
+on conflict (id) do nothing;
+
+alter table public.app_settings enable row level security;
+
+drop policy if exists "settings_select" on public.app_settings;
+create policy "settings_select" on public.app_settings for select to authenticated
+  using (public.is_member());
+
+drop policy if exists "settings_update" on public.app_settings;
+create policy "settings_update" on public.app_settings for update to authenticated
+  using (public.is_member()) with check (public.is_member() and updated_by = auth.uid());
+
+revoke insert, delete on public.app_settings from authenticated, anon;
+
+-- ---------------------------------------------------------------------
 -- 7) PRÁVA NA FUNKCE
 -- ---------------------------------------------------------------------
 revoke execute on function public.partner_status(date)   from public, anon;
@@ -543,7 +572,8 @@ declare t text;
 begin
   foreach t in array array[
     'daily_photos','photo_reactions','answers','guess_ratings',
-    'question_comments','call_topics','capsules','wishlist_items','welcome_notes'
+    'question_comments','call_topics','capsules','wishlist_items','welcome_notes',
+    'app_settings'
   ] loop
     if not exists (
       select 1 from pg_publication_tables
