@@ -4,7 +4,7 @@ const DEFAULT_SUPABASE_KEY = "sb_publishable_JyurQx1_pZa3mfYngxQCkQ_fQLrMT9N";
 
 function cleanUrl(v: string | undefined) {
   const u = (v ?? "").trim().replace(/\/(rest|auth)\/v1\/?$/, "").replace(/\/+$/, "");
-  return /^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(u) ? u : null;
+  return /^https?:\/\/[a-z0-9.-]+(:\d+)?$/i.test(u) ? u : null;
 }
 function cleanKey(v: string | undefined) {
   const k = (v ?? "").trim();
@@ -25,11 +25,11 @@ export const REACTIONS = ["❤️", "😂", "🥺", "🔥"] as const;
 export type Reaction = (typeof REACTIONS)[number];
 
 export const WISH_CATEGORIES = [
-  { id: "jidlo", label: "Jídlo", emoji: "🍝" },
-  { id: "vylet", label: "Výlet", emoji: "🏔️" },
-  { id: "rande", label: "Rande", emoji: "🌹" },
-  { id: "doma", label: "Doma", emoji: "🛋️" },
-  { id: "jine", label: "Jiné", emoji: "✨" },
+  { id: "jidlo", label: "Jídlo" },
+  { id: "vylet", label: "Výlet" },
+  { id: "rande", label: "Rande" },
+  { id: "doma", label: "Doma" },
+  { id: "jine", label: "Jiné" },
 ] as const;
 
 export const MOOD_LABELS = [

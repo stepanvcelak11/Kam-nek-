@@ -91,3 +91,21 @@ export type WelcomeNote = {
   photo_path: string | null;
   created_at: string;
 };
+
+export type Board = {
+  user_id: string;
+  message: string | null;
+  photo_path: string | null;
+  updated_at: string;
+  status: string | null;
+  status_at: string | null;
+};
+
+export type Message = {
+  id: string;
+  sender_id: string;
+  recipient_id: string;
+  body: string;
+  created_at: string;
+  read_at: string | null;
+};

@@ -1,28 +1,35 @@
 @import "tailwindcss";
 
 @theme {
-  --color-cream: #fbf6ee;
-  --color-paper: #fffdf9;
-  --color-sand: #f1e7da;
-  --color-line: #eadfd1;
-  --color-ink: #3b2f2a;
-  --color-muted: #8c7b70;
-  --color-rose: #d9776b;
-  --color-rose-soft: #f6dcd6;
-  --color-sage: #8fa58a;
-  --color-sage-soft: #e3ebdf;
-  --color-honey: #e2a948;
+  /* Kamínek: kámen, mech a okr */
+  --color-cream: #e6e8e3;
+  --color-paper: #fbfbf8;
+  --color-sand: #edefe9;
+  --color-line: #d8ddd5;
+  --color-ink: #1e2421;
+  --color-muted: #66706a;
+  --color-rose: #2c6e62;
+  --color-rose-soft: #d5e6e0;
+  --color-sage: #6f9a62;
+  --color-sage-soft: #e0ebdb;
+  --color-honey: #d99a32;
   --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-display), ui-serif, Georgia, serif;
+  --font-serif: var(--font-display), ui-sans-serif, system-ui, sans-serif;
 }
 
 html {
-  background: var(--color-cream);
+  background: #e6e8e3;
   -webkit-tap-highlight-color: transparent;
 }
 
 body {
-  background: var(--color-cream);
+  background-color: var(--color-cream);
+  /* jemný vzor oblázků */
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Cg fill='%23c9cfc6' fill-opacity='.28'%3E%3Cellipse cx='38' cy='44' rx='22' ry='14' transform='rotate(-18 38 44)'/%3E%3Cellipse cx='168' cy='30' rx='12' ry='8' transform='rotate(25 168 30)'/%3E%3Cellipse cx='120' cy='126' rx='28' ry='17' transform='rotate(12 120 126)'/%3E%3Cellipse cx='210' cy='176' rx='18' ry='11' transform='rotate(-30 210 176)'/%3E%3Cellipse cx='52' cy='196' rx='13' ry='9' transform='rotate(40 52 196)'/%3E%3Cellipse cx='196' cy='92' rx='7' ry='5'/%3E%3Cellipse cx='86' cy='88' rx='6' ry='4' transform='rotate(-20 86 88)'/%3E%3C/g%3E%3C/svg%3E"),
+    radial-gradient(1200px 600px at 10% -10%, #f3f2ec 0%, transparent 60%),
+    radial-gradient(900px 500px at 110% 20%, #d9e4de 0%, transparent 55%);
+  background-attachment: fixed;
   color: var(--color-ink);
   overscroll-behavior-y: none;
 }
@@ -32,6 +39,19 @@ input,
 textarea,
 select {
   font-size: 16px;
+}
+/* iOS: pole s datem jinak přetéká z karty */
+input[type="date"],
+input[type="datetime-local"] {
+  -webkit-appearance: none;
+  appearance: none;
+  min-width: 0;
+  max-width: 100%;
+  display: block;
+}
+input[type="date"]::-webkit-date-and-time-value,
+input[type="datetime-local"]::-webkit-date-and-time-value {
+  text-align: left;
 }
 
 @utility card {

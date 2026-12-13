@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { CalendarHeart } from "lucide-react";
+import { CalendarRange } from "lucide-react";
 import { diffDays, formatCzDate, plural } from "@/lib/dates";
 import { useCouple } from "./CoupleProvider";
 import { ErrorText, Spinner } from "./ui";
@@ -32,16 +32,16 @@ export function PeriodEditor() {
   return (
     <section className="card">
       <h2 className="section-title">
-        <CalendarHeart size={20} className="text-rose" /> Období odloučení
+        <CalendarRange size={20} className="text-rose" /> Období odloučení
       </h2>
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-2">
         <div>
           <label className="label" htmlFor="start">Odjezd</label>
-          <input id="start" type="date" className="field px-3" value={start} onChange={(e) => setStart(e.target.value)} />
+          <input id="start" type="date" className="field w-full min-w-0 px-3" value={start} onChange={(e) => setStart(e.target.value)} />
         </div>
         <div>
           <label className="label" htmlFor="end">Setkání</label>
-          <input id="end" type="date" className="field px-3" value={end} min={start} onChange={(e) => setEnd(e.target.value)} />
+          <input id="end" type="date" className="field w-full min-w-0 px-3" value={end} min={start} onChange={(e) => setEnd(e.target.value)} />
         </div>
       </div>
       <p className="mt-2 text-sm text-muted">
@@ -54,7 +54,7 @@ export function PeriodEditor() {
       </p>
       <ErrorText>{error}</ErrorText>
       <button className="btn-primary mt-3 w-full" onClick={save} disabled={busy || !changed || !valid}>
-        {busy ? <Spinner /> : saved ? "Uloženo ✓" : "Uložit období"}
+        {busy ? <Spinner /> : saved ? "Uloženo" : "Uložit období"}
       </button>
     </section>
   );

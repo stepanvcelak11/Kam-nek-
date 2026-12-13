@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { Clock, ImagePlus, Lock, Mail, MailOpen, Mic, Plus, Trash2, Type } from "lucide-react";
+import { Clock, ImagePlus, LifeBuoy, Lock, Mail, MailOpen, Mic, Plus, Send, Trash2, Type } from "lucide-react";
 import { getSupabase } from "@/lib/supabase/client";
 import { compressImage, signedUrl, uploadFile } from "@/lib/media";
 import { MOOD_LABELS } from "@/lib/config";
@@ -86,7 +86,7 @@ export function Capsules() {
           </ul>
         )
       ) : sent.length === 0 ? (
-        <p className="py-4 text-center text-sm text-muted">Zatím jsi nic {g(me, "neposlal", "neposlala")}. Napiš první vzkaz do budoucnosti 💌</p>
+        <p className="py-4 text-center text-sm text-muted">Zatím jsi nic {g(me, "neposlal", "neposlala")}. Napiš první vzkaz do budoucnosti.</p>
       ) : (
         <ul className="space-y-2.5">
           {sent.map((c) => (
@@ -168,7 +168,7 @@ function EnvelopeRow({ e, from, onClick }: { e: Envelope; from: string; onClick:
         }`}
       >
         <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-xl text-xl ${locked ? "bg-sand" : "bg-rose-soft"}`}>
-          {e.opened_at ? "💌" : locked ? <Lock size={20} className="text-muted" /> : e.lock_type === "mood" ? "🆘" : "✉️"}
+          {e.opened_at ? <MailOpen size={20} className="text-rose" /> : locked ? <Lock size={20} className="text-muted" /> : e.lock_type === "mood" ? <LifeBuoy size={20} className="text-honey" /> : <Mail size={20} className="text-rose" />}
         </span>
         <span className="min-w-0 flex-1">
           <span className="block truncate font-semibold">{e.lock_type === "mood" ? e.mood_label : e.title}</span>
@@ -297,7 +297,7 @@ function CreateCapsule({ open, onClose, onCreated }: { open: boolean; onClose: (
   };
 
   return (
-    <Sheet open={open} onClose={onClose} title="Nová kapsle 💌">
+    <Sheet open={open} onClose={onClose} title="Nová kapsle">
       <form onSubmit={submit} className="space-y-4">
         <p className="-mt-2 text-sm text-muted">Příjemce: {partner.display_name}</p>
         <div className="flex rounded-2xl bg-sand p-1 text-sm font-semibold">
@@ -305,7 +305,7 @@ function CreateCapsule({ open, onClose, onCreated }: { open: boolean; onClose: (
             <Clock size={16} /> Časový zámek
           </button>
           <button type="button" onClick={() => setLock("mood")} className={`flex flex-1 items-center justify-center gap-1.5 rounded-xl py-2 ${lock === "mood" ? "bg-paper shadow-sm" : "text-muted"}`}>
-            🆘 Nouzová obálka
+            <LifeBuoy size={16} /> Nouzová obálka
           </button>
         </div>
 
@@ -355,7 +355,7 @@ function CreateCapsule({ open, onClose, onCreated }: { open: boolean; onClose: (
             <span className="grid h-11 w-11 place-items-center rounded-full bg-rose-soft text-rose">
               <ImagePlus size={20} />
             </span>
-            <span className="truncate font-semibold">{photo ? `📎 ${photo.name}` : "Přidat fotku"}</span>
+            <span className="truncate font-semibold">{photo ? photo.name : "Přidat fotku"}</span>
             {photo && (
               <span role="button" tabIndex={0} className="ml-auto p-1 text-muted" onClick={(e) => { e.stopPropagation(); setPhoto(null); }}>
                 <Trash2 size={18} />
@@ -367,7 +367,11 @@ function CreateCapsule({ open, onClose, onCreated }: { open: boolean; onClose: (
 
         <ErrorText>{error}</ErrorText>
         <button className="btn-primary w-full py-3.5" disabled={busy}>
-          {busy ? <Spinner /> : "Zapečetit a poslat 💌"}
+          {busy ? <Spinner /> : (
+            <>
+              <Send size={16} /> Zapečetit a poslat
+            </>
+          )}
         </button>
       </form>
     </Sheet>

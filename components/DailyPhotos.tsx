@@ -1,7 +1,8 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Camera, ImagePlus, Lock } from "lucide-react";
+import { Camera, Hourglass, ImagePlus, Lock } from "lucide-react";
+import { ReactionIcon } from "./icons";
 import { getSupabase } from "@/lib/supabase/client";
 import { compressImage, randomId, uploadFile } from "@/lib/media";
 import { REACTIONS } from "@/lib/config";
@@ -94,10 +95,10 @@ export function DailyPhotos({ day }: { day: string }) {
                         whileTap={{ scale: 1.4 }}
                         key={e}
                         onClick={() => react(theirs, e)}
-                        className={`grid h-9 w-9 place-items-center rounded-full text-lg transition ${on ? "bg-rose-soft ring-2 ring-rose" : "bg-sand"}`}
-                        aria-label={`Reagovat ${e}`}
+                        className={`grid h-9 w-9 place-items-center rounded-full transition ${on ? "bg-rose-soft ring-2 ring-rose" : "bg-sand"}`}
+                        aria-label="Reagovat"
                       >
-                        {e}
+                        <ReactionIcon value={e} />
                       </motion.button>
                     );
                   })}
@@ -120,7 +121,7 @@ export function DailyPhotos({ day }: { day: string }) {
               </motion.div>
             ) : (
               <div className="flex aspect-[3/4] flex-col items-center justify-center rounded-2xl border-2 border-dashed border-line p-3 text-center text-sm text-muted">
-                <span className="mb-1 text-2xl">⏳</span>
+                <Hourglass size={24} className="mb-1 text-honey" />
                 {partner.display_name} ještě nic {g(partner, "nenahrál", "nenahrála")}
               </div>
             )}
@@ -138,8 +139,10 @@ function PhotoCard({ photo, label, reactions }: { photo: DailyPhoto; label: stri
         <PrivateImage bucket="daily-photos" path={photo.photo_path} alt={`Fotka dne – ${label}`} className="aspect-[3/4] w-full rounded-2xl object-cover" />
         <span className="absolute left-2 top-2 rounded-full bg-paper/85 px-2 py-0.5 text-xs font-bold">{label}</span>
         {reactions.length > 0 && (
-          <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} className="absolute -bottom-2 right-2 rounded-full bg-paper px-2 py-0.5 text-lg shadow">
-            {reactions.map((r) => r.emoji).join("")}
+          <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} className="absolute -bottom-2 right-2 flex gap-1 rounded-full bg-paper px-2 py-1 shadow">
+            {reactions.map((r) => (
+              <ReactionIcon key={r.id} value={r.emoji} size={16} />
+            ))}
           </motion.span>
         )}
       </div>

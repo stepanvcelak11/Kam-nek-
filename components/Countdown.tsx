@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { HeartHandshake } from "lucide-react";
+import { CalendarClock } from "lucide-react";
 import { addDays, diffDays, formatCzDate, plural, todayISO, endDate, startDate, totalDays } from "@/lib/dates";
 
 function countWeekends(from: string, to: string) {
@@ -22,11 +22,11 @@ export function Countdown() {
     { value: left, label: plural(left, "den do setkání", "dny do setkání", "dní do setkání") },
     { value: countWeekends(today, endDate()), label: "víkendů bez sebe" },
     { value: Math.ceil(left / 7), label: plural(Math.ceil(left / 7), "týden", "týdny", "týdnů") },
-    { value: left, label: "snídaní, které nesníme spolu 🥐" },
-    { value: left * 2, label: "káv, co si dáme každý zvlášť ☕" },
-    { value: left, label: "usínání bez objetí 🌙" },
+    { value: left, label: "snídaní, které nesníme spolu" },
+    { value: left * 2, label: "káv, co si dáme každý zvlášť" },
+    { value: left, label: "usínání bez objetí" },
     { value: left * 24, label: "hodin (ale kdo to počítá)" },
-    { value: Math.round((left * 24 * 60) / 45), label: "epizod seriálu po 45 min 📺" },
+    { value: Math.round((left * 24 * 60) / 45), label: "epizod seriálu po 45 min" },
   ];
   const [i, setI] = useState(0);
   const m = metrics[i];
@@ -35,7 +35,7 @@ export function Countdown() {
     <section className="card overflow-hidden">
       <div className="flex items-start justify-between">
         <h2 className="section-title">
-          <HeartHandshake size={20} className="text-rose" /> Do setkání
+          <CalendarClock size={20} className="text-rose" /> Do setkání
         </h2>
         <span className="text-xs text-muted">{formatCzDate(endDate(), { weekday: undefined, year: "numeric" })}</span>
       </div>

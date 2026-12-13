@@ -4,10 +4,9 @@ import type { User } from "@supabase/supabase-js";
 import { getSupabase } from "@/lib/supabase/client";
 import type { Profile } from "@/lib/types";
 import { useRealtime } from "@/lib/useRealtime";
+import { Pebble } from "./icons";
 import { setPeriod } from "@/lib/dates";
 import { DEFAULT_END_DATE, DEFAULT_START_DATE, isConfigured } from "@/lib/config";
-
-type Score = { me: number; partner: number };
 
 export type Period = { start: string; end: string };
 
@@ -17,13 +16,9 @@ type Ctx = {
   savePeriod: (p: Period) => Promise<string | null>;
   me: Profile;
   partner: Profile;
-  score: Score;
-  refreshScore: () => Promise<void>;
   refreshProfiles: () => Promise<void>;
   topicsOpen: boolean;
   setTopicsOpen: (v: boolean) => void;
-  showWelcome: () => void;
-  welcomeRequest: number;
 };
 
 const CoupleCtx = createContext<Ctx | null>(null);
@@ -59,9 +54,7 @@ export function MissingConfig() {
 
 function CoupleProviderInner({ children }: { children: ReactNode }) {
   const [state, setState] = useState<State>({ status: "loading" });
-  const [score, setScore] = useState<Score>({ me: 0, partner: 0 });
   const [topicsOpen, setTopicsOpen] = useState(false);
-  const [welcomeRequest, setWelcomeRequest] = useState(0);
   const [period, setPeriodState] = useState<Period>({ start: DEFAULT_START_DATE, end: DEFAULT_END_DATE });
 
   // Období musí být nastavené dřív, než se vykreslí obrazovky (výpočty dne, odpočtu, otázky)
@@ -110,33 +103,17 @@ function CoupleProviderInner({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const refreshScore = useCallback(async () => {
-    const sb = getSupabase();
-    const { data } = await sb.rpc("scoreboard");
-    const {
-      data: { user },
-    } = await sb.auth.getUser();
-    if (!data || !user) return;
-    const rows = data as { user_id: string; points: number }[];
-    setScore({
-      me: Number(rows.find((r) => r.user_id === user.id)?.points ?? 0),
-      partner: Number(rows.find((r) => r.user_id !== user.id)?.points ?? 0),
-    });
-  }, []);
-
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void loadPeriod().then(load);
-    void refreshScore();
-  }, [load, loadPeriod, refreshScore]);
+  }, [load, loadPeriod]);
 
-  useRealtime("score", ["guess_ratings"], refreshScore);
   useRealtime("settings", ["app_settings"], loadPeriod);
 
   if (state.status === "loading") {
     return (
       <div className="grid min-h-dvh place-items-center text-muted">
-        <span className="animate-pulse font-serif text-2xl">♥</span>
+        <Pebble size={48} className="animate-pulse text-rose" />
       </div>
     );
   }
@@ -154,7 +131,7 @@ function CoupleProviderInner({ children }: { children: ReactNode }) {
   if (state.status === "unlinked") {
     return (
       <Center>
-        <p className="font-serif text-xl">Účet ještě není propojený 🔗</p>
+        <p className="font-serif text-xl">Účet ještě není propojený</p>
         <p className="text-sm text-muted">
           V Supabase SQL editoru spusť příkaz <code>select public.setup_couple(…)</code> z návodu a pak stránku obnov.
         </p>
@@ -179,13 +156,9 @@ function CoupleProviderInner({ children }: { children: ReactNode }) {
         savePeriod,
         me: state.me,
         partner: state.partner,
-        score,
-        refreshScore,
         refreshProfiles: load,
         topicsOpen,
         setTopicsOpen,
-        showWelcome: () => setWelcomeRequest((n) => n + 1),
-        welcomeRequest,
       }}
     >
       {children}

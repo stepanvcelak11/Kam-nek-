@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
-import { Check, Trash2 } from "lucide-react";
+import { Check, Phone, Trash2 } from "lucide-react";
 import { getSupabase } from "@/lib/supabase/client";
 import type { CallTopic } from "@/lib/types";
 import { questionAt } from "@/lib/questions";
@@ -48,7 +48,11 @@ export function TopicsDrawer() {
   };
 
   return (
-    <Sheet open={topicsOpen} onClose={() => setTopicsOpen(false)} title="📞 K večernímu hovoru">
+    <Sheet open={topicsOpen} onClose={() => setTopicsOpen(false)} title={
+        <span className="flex items-center gap-2">
+          <Phone size={20} className="text-rose" /> K večernímu hovoru
+        </span>
+      }>
       {topics.length === 0 && (
         <p className="py-6 text-center text-muted">
           Zatím prázdno. U odemčené otázky dne klikni na „Probrat večer na hovoru“.

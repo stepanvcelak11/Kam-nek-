@@ -1,7 +1,8 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Check, Heart, ListChecks, Plus, Trash2 } from "lucide-react";
+import { Check, ListChecks, Plus, Star, Trash2 } from "lucide-react";
+import { CATEGORY_ICONS } from "./icons";
 import { getSupabase } from "@/lib/supabase/client";
 import { WISH_CATEGORIES } from "@/lib/config";
 import type { WishItem } from "@/lib/types";
@@ -83,11 +84,14 @@ export function Wishlist() {
             <input className="field" placeholder="Co spolu podnikneme?" maxLength={120} value={title} onChange={(e) => setTitle(e.target.value)} autoFocus />
             <input className="field text-sm" placeholder="Poznámka (nepovinná)" maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} />
             <div className="flex flex-wrap gap-1.5">
-              {WISH_CATEGORIES.map((c) => (
-                <button type="button" key={c.id} onClick={() => setCategory(c.id)} className={`chip ${category === c.id ? "chip-on" : ""}`}>
-                  {c.emoji} {c.label}
-                </button>
-              ))}
+              {WISH_CATEGORIES.map((c) => {
+                const I = CATEGORY_ICONS[c.id];
+                return (
+                  <button type="button" key={c.id} onClick={() => setCategory(c.id)} className={`chip ${category === c.id ? "chip-on" : ""}`}>
+                    <I size={14} /> {c.label}
+                  </button>
+                );
+              })}
             </div>
             <ErrorText>{error}</ErrorText>
             <button className="btn-primary w-full" disabled={!title.trim()}>
@@ -101,11 +105,14 @@ export function Wishlist() {
         <button onClick={() => setFilter("all")} className={`chip shrink-0 ${filter === "all" ? "chip-on" : ""}`}>
           Vše
         </button>
-        {WISH_CATEGORIES.map((c) => (
-          <button key={c.id} onClick={() => setFilter(c.id)} className={`chip shrink-0 ${filter === c.id ? "chip-on" : ""}`}>
-            {c.emoji} {c.label}
-          </button>
-        ))}
+        {WISH_CATEGORIES.map((c) => {
+          const I = CATEGORY_ICONS[c.id];
+          return (
+            <button key={c.id} onClick={() => setFilter(c.id)} className={`chip shrink-0 ${filter === c.id ? "chip-on" : ""}`}>
+              <I size={14} /> {c.label}
+            </button>
+          );
+        })}
       </div>
 
       {visible.length === 0 ? (
@@ -130,14 +137,14 @@ export function Wishlist() {
                   {item.done && <Check size={14} strokeWidth={3} />}
                 </button>
                 <div className={`min-w-0 flex-1 ${item.done ? "opacity-60" : ""}`}>
-                  <p className={`font-semibold ${item.done ? "line-through" : ""}`}>
-                    {catOf(item.category).emoji} {item.title}
+                  <p className={`flex items-center gap-1.5 font-semibold ${item.done ? "line-through" : ""}`}>
+                    <CatIcon id={catOf(item.category).id} /> {item.title}
                   </p>
                   {item.note && <p className="text-sm text-muted">{item.note}</p>}
                   <p className="mt-0.5 text-[11px] text-muted">— {item.created_by === me.id ? "ty" : partner.display_name}</p>
                 </div>
                 <motion.button whileTap={{ scale: 1.4 }} onClick={() => update(item, { priority: !item.priority })} aria-label="Priorita" className="p-1">
-                  <Heart size={20} className={item.priority ? "fill-rose text-rose" : "text-line"} />
+                  <Star size={20} className={item.priority ? "fill-honey text-honey" : "text-line"} />
                 </motion.button>
                 <button
                   onClick={async () => {
@@ -157,4 +164,9 @@ export function Wishlist() {
       )}
     </section>
   );
+}
+
+function CatIcon({ id }: { id: string }) {
+  const I = CATEGORY_ICONS[id] ?? CATEGORY_ICONS.jine;
+  return <I size={16} className="shrink-0 text-muted" />;
 }

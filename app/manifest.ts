@@ -2,16 +2,16 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Na dálku",
-    short_name: "Na dálku",
-    description: "Naše soukromé místo, dokud nejsme zase spolu.",
+    name: "Kamínek",
+    short_name: "Kamínek",
+    description: "Náš malý kamínek v kapse, dokud nejsme zase spolu.",
     lang: "cs",
     start_url: "/",
     scope: "/",
     display: "standalone",
     orientation: "portrait",
-    background_color: "#fbf6ee",
-    theme_color: "#fbf6ee",
+    background_color: "#e6e8e3",
+    theme_color: "#e6e8e3",
     icons: [
       { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
       { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
