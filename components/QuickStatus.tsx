@@ -5,6 +5,7 @@ import { Check } from "lucide-react";
 import { getSupabase } from "@/lib/supabase/client";
 import { STATUSES, type StatusKey } from "@/lib/statuses";
 import { useCouple } from "./CoupleProvider";
+import { notifyPartner } from "@/lib/push";
 
 /** Rychlé info jedním ťuknutím: nastaví stav na nástěnce a pošle ho do chatu. */
 export function useSendStatus() {
@@ -17,6 +18,7 @@ export function useSendStatus() {
       sb.from("boards").upsert({ user_id: me.id, status: key, status_at: now }, { onConflict: "user_id" }),
       sb.from("messages").insert({ sender_id: me.id, recipient_id: partner.id, body: s.label }),
     ]);
+    void notifyPartner(me.display_name, s.label, "/", "status");
   };
 }
 

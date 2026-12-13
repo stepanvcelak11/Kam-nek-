@@ -12,6 +12,7 @@ import { useCouple } from "./CoupleProvider";
 import { Confirm, ErrorText, PrivateImage, Sheet, Spinner, errorMessage } from "./ui";
 import { VoiceRecorder, type Recording } from "./VoiceRecorder";
 import { g } from "@/lib/grammar";
+import { notifyPartner } from "@/lib/push";
 
 export function Capsules() {
   const { me, partner } = useCouple();
@@ -183,7 +184,7 @@ function EnvelopeRow({ e, from, onClick }: { e: Envelope; from: string; onClick:
             {e.has_voice && <Mic size={13} />}
           </span>
         </span>
-        {isNew && <span className="rounded-full bg-rose px-2 py-0.5 text-[11px] font-bold text-white">{e.lock_type === "mood" ? "Otevřít" : "Nová!"}</span>}
+        {isNew && <span className="rounded-full bg-rose px-2 py-0.5 text-[11px] font-bold text-on-accent">{e.lock_type === "mood" ? "Otevřít" : "Nová!"}</span>}
       </button>
     </motion.li>
   );
@@ -287,6 +288,7 @@ function CreateCapsule({ open, onClose, onCreated }: { open: boolean; onClose: (
           mood_label: lock === "mood" ? moodLabel : null,
         });
       if (error) throw error;
+      void notifyPartner(`Nová kapsle od ${me.display_name}`, lock === "mood" ? `Nouzová obálka: ${moodLabel}` : "Zatím je zamčená. Kdy se otevře, uvidíš v Kapslích.", "/kapsle", "capsule");
       reset();
       onCreated();
     } catch (err) {

@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { motion } from "framer-motion";
-import { Camera, Search } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
+import { Camera, LayoutGrid, Search, X } from "lucide-react";
 import { getSupabase } from "@/lib/supabase/client";
 import { dayNumber, formatCzDate, questionIndexFor, todayISO } from "@/lib/dates";
 import { questionAt } from "@/lib/questions";
@@ -23,6 +23,8 @@ export function ArchiveScreen() {
   const [days, setDays] = useState<Day[] | null>(null);
   const [onlyPhotos, setOnlyPhotos] = useState(false);
   const [query, setQuery] = useState("");
+  const [mosaic, setMosaic] = useState(false);
+  const [viewer, setViewer] = useState<DailyPhoto | null>(null);
 
   const load = useCallback(async () => {
     const sb = getSupabase();
@@ -56,14 +58,14 @@ export function ArchiveScreen() {
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return (days ?? []).filter((d) => {
-      if (onlyPhotos && d.photos.length === 0) return false;
+      if ((onlyPhotos || mosaic) && d.photos.length === 0) return false;
       if (!q) return true;
       const hay = [questionAt(d.questionIndex).text, ...d.answers.map((a) => a.my_answer), ...d.comments.map((c) => c.body), ...d.photos.map((p) => p.caption ?? "")]
         .join(" ")
         .toLowerCase();
       return hay.includes(q);
     });
-  }, [days, onlyPhotos, query]);
+  }, [days, onlyPhotos, mosaic, query]);
 
   return (
     <div className="space-y-4">
@@ -73,11 +75,14 @@ export function ArchiveScreen() {
           <input className="field pl-10" placeholder="Hledat" value={query} onChange={(e) => setQuery(e.target.value)} />
         </div>
         <div className="flex gap-1.5">
-          <button className={`chip ${!onlyPhotos ? "chip-on" : ""}`} onClick={() => setOnlyPhotos(false)}>
+          <button className={`chip ${!onlyPhotos && !mosaic ? "chip-on" : ""}`} onClick={() => { setOnlyPhotos(false); setMosaic(false); }}>
             Všechny dny
           </button>
-          <button className={`chip ${onlyPhotos ? "chip-on" : ""}`} onClick={() => setOnlyPhotos(true)}>
-            <Camera size={14} /> Jen s fotkami
+          <button className={`chip ${onlyPhotos && !mosaic ? "chip-on" : ""}`} onClick={() => { setOnlyPhotos(true); setMosaic(false); }}>
+            <Camera size={14} /> S fotkami
+          </button>
+          <button className={`chip ${mosaic ? "chip-on" : ""}`} onClick={() => setMosaic(true)}>
+            <LayoutGrid size={14} /> Mozaika
           </button>
         </div>
       </div>
@@ -86,6 +91,19 @@ export function ArchiveScreen() {
         <div className="h-64 animate-pulse rounded-3xl bg-sand" />
       ) : filtered.length === 0 ? (
         <p className="py-16 text-center text-muted">{days.length === 0 ? "Archiv se začne plnit od zítřka." : "Nic jsme nenašli."}</p>
+      ) : mosaic ? (
+        <div className="grid grid-cols-3 gap-1.5">
+          {filtered.flatMap((d) =>
+            [...d.photos]
+              .sort((a, b) => Number(b.user_id === partner.id) - Number(a.user_id === partner.id))
+              .map((p) => (
+                <button key={p.id} className="relative overflow-hidden rounded-xl" onClick={() => setViewer(p)}>
+                  <PrivateImage bucket="daily-photos" path={p.photo_path} alt={formatCzDate(p.day)} className="aspect-square w-full object-cover" />
+                  <span className={`absolute bottom-1 left-1 h-2.5 w-2.5 rounded-full ring-2 ring-white ${p.user_id === me.id ? "bg-honey" : "bg-rose"}`} />
+                </button>
+              )),
+          )}
+        </div>
       ) : (
         filtered.map((d, i) => {
           const myPhoto = d.photos.find((p) => p.user_id === me.id);
@@ -148,6 +166,27 @@ export function ArchiveScreen() {
           );
         })
       )}
+
+      <AnimatePresence>
+        {viewer && (
+          <motion.div
+            className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/90 p-4"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setViewer(null)}
+          >
+            <button aria-label="Zavřít" className="absolute right-4 top-[max(1rem,env(safe-area-inset-top))] rounded-full bg-white/15 p-2 text-white">
+              <X size={22} />
+            </button>
+            <PrivateImage bucket="daily-photos" path={viewer.photo_path} alt="Fotka" className="max-h-[75vh] w-auto max-w-full rounded-2xl object-contain" />
+            <p className="mt-3 text-center text-sm text-white/90">
+              <b>{viewer.user_id === me.id ? "Ty" : partner.display_name}</b> · <span className="first-letter:uppercase">{formatCzDate(viewer.day)}</span>
+              {viewer.caption ? <><br />{viewer.caption}</> : null}
+            </p>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

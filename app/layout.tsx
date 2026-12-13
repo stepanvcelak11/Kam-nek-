@@ -24,7 +24,10 @@ export const viewport: Viewport = {
   maximumScale: 1,
   userScalable: false,
   viewportFit: "cover",
-  themeColor: "#e6e8e3",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#e6e8e3" },
+    { media: "(prefers-color-scheme: dark)", color: "#141816" },
+  ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

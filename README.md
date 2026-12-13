@@ -1,7 +1,10 @@
-# Na dálku 💌
+# Kamínek
 
-Soukromá PWA pro dva na dobu odloučení: fotka dne, Tipovačka, časové kapsle,
-odpočet do setkání, wishlist a archiv. Next.js 16 + Supabase.
+Soukromá PWA pro dva na dobu odloučení: domovská nástěnka (nejnovější fotka + vzkaz),
+rychlé stavy („Jsem v pořádku“, „Teď nemám čas“…), chat s fotkami a hlasovkami,
+fotka dne, otázka dne, plánovač hovorů, hodiny u druhého, série dní, vzpomínky,
+časové kapsle, wishlist, archiv s mozaikou, upozornění na mobil a tmavý režim.
+Next.js 16 + Supabase.
 
 ## Jak to celé zprovoznit
 
@@ -15,7 +18,9 @@ odpočet do setkání, wishlist a archiv. Next.js 16 + Supabase.
    ```
    → **Run**. Tím se založí oba účty, propojí se a nastaví se období.
    Přihlašuje se **jménem** (bez háčků, malými písmeny nevadí) a heslem, žádný e-mail.
-3. **Project Settings → API Keys**: zkopíruj *Project URL* a *anon / publishable* klíč.
+3. **Aktualizace:** u už založeného projektu stačí v SQL Editoru jednou spustit celý
+   `supabase/update-2.sql` (dá se spustit i opakovaně, nic nesmaže).
+4. **Project Settings → API Keys**: zkopíruj *Project URL* a *anon / publishable* klíč.
 
 ### 2. Spuštění na počítači (volitelné)
 ```bash
@@ -32,6 +37,8 @@ npm run dev                        # http://localhost:3000
 ### 4. Instalace na mobil
 - **iPhone (Safari):** Sdílet → *Přidat na plochu*.
 - **Android (Chrome):** menu ⋮ → *Nainstalovat aplikaci*.
+- **Upozornění:** v aplikaci **Profil → Upozornění → Zapnout** (na iPhonu jen z ikony na ploše).
+  Klíče pro upozornění se vytvoří samy při prvním zapnutí a uloží se do databáze.
 
 ## Co kde je
 | | |
@@ -41,9 +48,6 @@ npm run dev                        # http://localhost:3000
 | `components/` | obrazovky a části UI |
 | `proxy.ts` | přesměrování nepřihlášených na `/login` |
 | `public/sw.js`, `app/manifest.ts` | PWA |
-
-Uvítací obrazovka po otevření ukáže poslední vzkaz + fotku od partnera
-(píše se v **Profilu → Uvítací vzkaz**); když žádný není, ukáže jeho poslední fotku dne.
 
 Časové pásmo „dnešního dne“ je `Europe/Prague` – při změně uprav `public.app_timezone()` v SQL
 i `NEXT_PUBLIC_TIMEZONE`.

@@ -13,6 +13,7 @@
   --color-sage: #6f9a62;
   --color-sage-soft: #e0ebdb;
   --color-honey: #d99a32;
+  --color-on-accent: #ffffff;
   --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-display), ui-sans-serif, system-ui, sans-serif;
 }
@@ -32,6 +33,34 @@ body {
   background-attachment: fixed;
   color: var(--color-ink);
   overscroll-behavior-y: none;
+}
+
+/* Tmavý režim – řídí se nastavením telefonu */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --color-cream: #141816;
+    --color-paper: #1d2220;
+    --color-sand: #262c29;
+    --color-line: #313935;
+    --color-ink: #e8ece9;
+    --color-muted: #98a29c;
+    --color-rose: #5fb8a6;
+    --color-rose-soft: #1f3a34;
+    --color-sage: #8dbb7f;
+    --color-sage-soft: #243423;
+    --color-honey: #e8b04f;
+    --color-on-accent: #0f1513;
+  }
+  html {
+    background: #141816;
+  }
+  body {
+    background-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Cg fill='%23ffffff' fill-opacity='.022'%3E%3Cellipse cx='38' cy='44' rx='22' ry='14' transform='rotate(-18 38 44)'/%3E%3Cellipse cx='168' cy='30' rx='12' ry='8' transform='rotate(25 168 30)'/%3E%3Cellipse cx='120' cy='126' rx='28' ry='17' transform='rotate(12 120 126)'/%3E%3Cellipse cx='210' cy='176' rx='18' ry='11' transform='rotate(-30 210 176)'/%3E%3Cellipse cx='52' cy='196' rx='13' ry='9' transform='rotate(40 52 196)'/%3E%3Cellipse cx='196' cy='92' rx='7' ry='5'/%3E%3Cellipse cx='86' cy='88' rx='6' ry='4' transform='rotate(-20 86 88)'/%3E%3C/g%3E%3C/svg%3E"),
+      radial-gradient(1200px 600px at 10% -10%, #1c2421 0%, transparent 60%),
+      radial-gradient(900px 500px at 110% 20%, #16302a 0%, transparent 55%);
+  }
 }
 
 /* iOS nezoomuje při psaní, když má input aspoň 16 px */
@@ -63,7 +92,7 @@ input[type="datetime-local"]::-webkit-date-and-time-value {
 }
 
 @utility btn-primary {
-  @apply btn bg-rose text-white shadow-sm;
+  @apply btn bg-rose text-on-accent shadow-sm;
 }
 
 @utility btn-soft {

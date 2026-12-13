@@ -98,6 +98,13 @@ function CoupleProviderInner({ children }: { children: ReactNode }) {
         return;
       }
       setState({ status: "ready", user, me, partner });
+      // Časové pásmo telefonu si uložíme, aby druhý viděl, kolik je u nás hodin
+      try {
+        const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        if (tz && me.timezone !== tz) await sb.from("profiles").update({ timezone: tz }).eq("id", me.id);
+      } catch {
+        /* sloupec ještě nemusí existovat */
+      }
     } catch (e) {
       setState({ status: "error", message: e instanceof Error ? e.message : String(e) });
     }

@@ -14,6 +14,8 @@ import { useCouple } from "@/components/CoupleProvider";
 import { ErrorText, PrivateImage, Sheet, Spinner, errorMessage } from "@/components/ui";
 import { QuickStatus } from "@/components/QuickStatus";
 import { statusByKey } from "@/lib/statuses";
+import { notifyPartner } from "@/lib/push";
+import { CallsCard, ClockCard, MemoryCard, StreakCard } from "@/components/HomeExtras";
 
 type Shown = {
   photo: string | null;
@@ -82,7 +84,10 @@ export function HomeScreen() {
         <QuickStatus current={myBoard?.status} onSent={load} />
       </section>
 
+      <ClockCard />
+      <CallsCard />
       <Progress />
+      <StreakCard />
 
       <section className="card">
         <div className="mb-3 flex items-center justify-between">
@@ -107,6 +112,8 @@ export function HomeScreen() {
           </p>
         </div>
       </section>
+
+      <MemoryCard />
 
       <Link href="/chat" className="card flex items-center gap-3">
         <span className="grid h-11 w-11 place-items-center rounded-full bg-rose-soft text-rose">
@@ -136,7 +143,7 @@ function PartnerCard({ partner, shown }: { partner: Profile; shown: Shown }) {
         )}
         <div className="absolute left-3 top-3 rounded-full bg-paper/90 px-3 py-1 text-sm font-bold backdrop-blur">{partner.display_name}</div>
         {shown.photoAt && (
-          <div className="absolute bottom-3 left-3 rounded-full bg-ink/60 px-2.5 py-0.5 text-xs font-semibold text-white backdrop-blur">
+          <div className="absolute bottom-3 left-3 rounded-full bg-black/55 px-2.5 py-0.5 text-xs font-semibold text-white backdrop-blur">
             {relativeTime(shown.photoAt)}
           </div>
         )}
@@ -215,6 +222,7 @@ function EditBoard({ open, onClose, board, onSaved }: { open: boolean; onClose: 
           .from("boards")
           .upsert({ user_id: me.id, message: message.trim() || null, photo_path, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
         if (error) throw error;
+        void notifyPartner(`${me.display_name} má novou nástěnku`, message.trim() || "Nová fotka", "/", "board");
       }
       onSaved();
       onClose();

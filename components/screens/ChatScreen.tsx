@@ -1,7 +1,7 @@
 "use client";
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { CheckCheck, Check, Send, Zap } from "lucide-react";
+import { CheckCheck, Check, ImagePlus, Mic, Send, Zap } from "lucide-react";
 import { getSupabase } from "@/lib/supabase/client";
 import type { Message } from "@/lib/types";
 import { useRealtime } from "@/lib/useRealtime";
@@ -10,6 +10,11 @@ import { formatCzDate, todayISO, addDays } from "@/lib/dates";
 import { statusByLabel } from "@/lib/statuses";
 import { useCouple } from "@/components/CoupleProvider";
 import { QuickStatus } from "@/components/QuickStatus";
+import { PrivateImage, Sheet, Spinner } from "@/components/ui";
+import { VoiceRecorder, type Recording } from "@/components/VoiceRecorder";
+import { compressImage, randomId, signedUrl, uploadFile } from "@/lib/media";
+import { notifyPartner } from "@/lib/push";
+import { g } from "@/lib/grammar";
 
 const PAGE = 300;
 
@@ -19,6 +24,10 @@ export function ChatScreen() {
   const [body, setBody] = useState("");
   const [sending, setSending] = useState(false);
   const [showStatus, setShowStatus] = useState(false);
+  const [recOpen, setRecOpen] = useState(false);
+  const [recording, setRecording] = useState<Recording | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const photoInput = useRef<HTMLInputElement>(null);
   const bottom = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
 
@@ -47,17 +56,33 @@ export function ChatScreen() {
     const text = body.trim();
     if (!text || sending) return;
     setSending(true);
-    const temp: Message = { id: "tmp-" + Date.now(), sender_id: me.id, recipient_id: partner.id, body: text, created_at: new Date().toISOString(), read_at: null };
+    const temp: Message = { id: "tmp-" + Date.now(), sender_id: me.id, recipient_id: partner.id, body: text, created_at: new Date().toISOString(), read_at: null, image_path: null, audio_path: null };
     setMessages((m) => [...(m ?? []), temp]);
     setBody("");
     const { error } = await getSupabase().from("messages").insert({ sender_id: me.id, recipient_id: partner.id, body: text });
     if (error) {
       setMessages((m) => (m ?? []).filter((x) => x.id !== temp.id));
       setBody(text);
+    } else {
+      void notifyPartner(me.display_name, text, "/chat", "chat");
     }
     setSending(false);
     input.current?.focus();
     void load();
+  };
+
+  const sendMedia = async (kind: "image" | "audio", blob: Blob, mime: string, ext: string) => {
+    setUploading(true);
+    try {
+      const path = await uploadFile("voice-capsules", `${me.id}/chat/${randomId()}.${ext}`, blob, mime);
+      await getSupabase()
+        .from("messages")
+        .insert({ sender_id: me.id, recipient_id: partner.id, body: "", [kind === "image" ? "image_path" : "audio_path"]: path });
+      void notifyPartner(me.display_name, `${g(me, "Poslal", "Poslala")} ${kind === "image" ? "fotku" : "hlasovou zprávu"}`, "/chat", "chat");
+      void load();
+    } finally {
+      setUploading(false);
+    }
   };
 
   const today = todayISO();
@@ -98,10 +123,14 @@ export function ChatScreen() {
                     <motion.div
                       initial={{ y: 6, opacity: 0 }}
                       animate={{ y: 0, opacity: 1 }}
-                      className={`max-w-[80%] rounded-3xl px-3.5 py-2 ${mine ? "rounded-br-md bg-rose text-white" : "rounded-bl-md bg-paper shadow-sm"}`}
+                      className={`max-w-[80%] rounded-3xl px-3.5 py-2 ${mine ? "rounded-br-md bg-rose text-on-accent" : "rounded-bl-md bg-paper shadow-sm"}`}
                     >
-                      <p className="whitespace-pre-wrap break-words">{m.body}</p>
-                      <p className={`mt-0.5 flex items-center justify-end gap-1 text-[10px] ${mine ? "text-white/70" : "text-muted"}`}>
+                      {m.image_path && (
+                        <PrivateImage bucket="voice-capsules" path={m.image_path} alt="Fotka" className="-mx-1.5 mb-1 mt-0.5 max-h-80 w-[calc(100%+12px)] min-w-48 rounded-2xl object-cover" />
+                      )}
+                      {m.audio_path && <ChatAudio path={m.audio_path} />}
+                      {m.body && <p className="whitespace-pre-wrap break-words">{m.body}</p>}
+                      <p className={`mt-0.5 flex items-center justify-end gap-1 text-[10px] ${mine ? "text-on-accent/70" : "text-muted"}`}>
                         {clockTime(m.created_at)}
                         {mine && lastMine && (m.read_at ? <CheckCheck size={12} /> : <Check size={12} />)}
                       </p>
@@ -122,13 +151,32 @@ export function ChatScreen() {
           </div>
         )}
         <form onSubmit={send} className="flex items-end gap-2">
+          <input
+            ref={photoInput}
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={async (e) => {
+              const f = e.target.files?.[0];
+              e.target.value = "";
+              if (!f) return;
+              const small = await compressImage(f, 0.5, 1600);
+              await sendMedia("image", small, "image/jpeg", "jpg");
+            }}
+          />
           <button
             type="button"
             onClick={() => setShowStatus((v) => !v)}
             aria-label="Rychlé info"
-            className={`grid h-11 w-11 shrink-0 place-items-center rounded-full ${showStatus ? "bg-rose text-white" : "bg-paper text-rose"}`}
+            className={`grid h-11 w-11 shrink-0 place-items-center rounded-full ${showStatus ? "bg-rose text-on-accent" : "bg-paper text-rose"}`}
           >
             <Zap size={20} />
+          </button>
+          <button type="button" onClick={() => photoInput.current?.click()} aria-label="Poslat fotku" className="grid h-11 w-9 shrink-0 place-items-center text-muted">
+            {uploading ? <Spinner /> : <ImagePlus size={21} />}
+          </button>
+          <button type="button" onClick={() => setRecOpen(true)} aria-label="Hlasová zpráva" className="grid h-11 w-9 shrink-0 place-items-center text-muted">
+            <Mic size={21} />
           </button>
           <textarea
             ref={input}
@@ -145,11 +193,39 @@ export function ChatScreen() {
             }}
             className="field max-h-32 min-h-11 resize-none rounded-3xl bg-paper py-2.5"
           />
-          <button className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-rose text-white disabled:opacity-40" disabled={!body.trim()} aria-label="Odeslat">
+          <button className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-rose text-on-accent disabled:opacity-40" disabled={!body.trim()} aria-label="Odeslat">
             <Send size={18} />
           </button>
         </form>
       </div>
+
+      <Sheet open={recOpen} onClose={() => { setRecOpen(false); setRecording(null); }} title="Hlasová zpráva">
+        <VoiceRecorder value={recording} onChange={setRecording} />
+        <button
+          className="btn-primary mt-3 w-full"
+          disabled={!recording || uploading}
+          onClick={async () => {
+            if (!recording) return;
+            setRecOpen(false);
+            await sendMedia("audio", recording.blob, recording.mime, recording.ext);
+            setRecording(null);
+          }}
+        >
+          <Send size={16} /> Poslat
+        </button>
+      </Sheet>
     </div>
   );
+}
+
+function ChatAudio({ path }: { path: string }) {
+  const [url, setUrl] = useState<string | null>(null);
+  useEffect(() => {
+    let alive = true;
+    void signedUrl("voice-capsules", path).then((u) => alive && setUrl(u));
+    return () => {
+      alive = false;
+    };
+  }, [path]);
+  return url ? <audio src={url} controls className="my-1 h-10 w-60 max-w-full" /> : <div className="my-1 h-10 w-60 animate-pulse rounded-full bg-black/10" />;
 }

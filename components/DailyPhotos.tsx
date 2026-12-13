@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Camera, Hourglass, ImagePlus, Lock } from "lucide-react";
 import { ReactionIcon } from "./icons";
+import { notifyPartner } from "@/lib/push";
 import { getSupabase } from "@/lib/supabase/client";
 import { compressImage, randomId, uploadFile } from "@/lib/media";
 import { REACTIONS } from "@/lib/config";
@@ -180,6 +181,7 @@ function UploadCard({ day, onDone }: { day: string; onDone: () => void }) {
         .from("daily_photos")
         .insert({ user_id: me.id, day, photo_path: path, caption: caption.trim() || null });
       if (error) throw error;
+      void notifyPartner(`${me.display_name} ${g(me, "nahrál", "nahrála")} fotku dne`, caption.trim() || "Nahraj svou a odemkni ji.", "/dnes", "photo");
       onDone();
     } catch (e) {
       setError(errorMessage(e));

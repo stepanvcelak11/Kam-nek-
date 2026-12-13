@@ -4,6 +4,7 @@ export type Profile = {
   avatar_url: string | null;
   partner_id: string | null;
   gender: "m" | "f" | null;
+  timezone?: string | null;
 };
 
 export type DailyPhoto = {
@@ -108,4 +109,6 @@ export type Message = {
   body: string;
   created_at: string;
   read_at: string | null;
+  image_path: string | null;
+  audio_path: string | null;
 };

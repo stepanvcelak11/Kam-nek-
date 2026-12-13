@@ -84,7 +84,7 @@ export function VoiceRecorder({ value, onChange }: { value: Recording | null; on
         </div>
       ) : recording ? (
         <button type="button" onClick={stop} className="flex w-full items-center gap-3">
-          <span className="grid h-11 w-11 place-items-center rounded-full bg-rose text-white">
+          <span className="grid h-11 w-11 place-items-center rounded-full bg-rose text-on-accent">
             <Square size={18} fill="currentColor" />
           </span>
           <span className="flex items-center gap-2 font-semibold">

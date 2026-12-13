@@ -64,7 +64,7 @@ export function TopicsDrawer() {
             <button
               onClick={() => toggle(t)}
               aria-label={t.done ? "Označit jako neprobrané" : "Označit jako probrané"}
-              className={`mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full border-2 ${t.done ? "border-sage bg-sage text-white" : "border-line bg-paper"}`}
+              className={`mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full border-2 ${t.done ? "border-sage bg-sage text-on-accent" : "border-line bg-paper"}`}
             >
               {t.done && <Check size={14} strokeWidth={3} />}
             </button>

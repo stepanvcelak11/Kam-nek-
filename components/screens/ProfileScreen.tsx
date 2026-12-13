@@ -5,6 +5,7 @@ import { getSupabase } from "@/lib/supabase/client";
 import { compressImage, randomId, uploadFile } from "@/lib/media";
 import { useCouple } from "@/components/CoupleProvider";
 import { PeriodEditor } from "@/components/PeriodEditor";
+import { NotificationsCard } from "@/components/NotificationsCard";
 import { Avatar, ErrorText, Spinner, errorMessage } from "@/components/ui";
 
 export function ProfileScreen() {
@@ -34,7 +35,7 @@ export function ProfileScreen() {
       <section className="card flex items-center gap-4">
         <button onClick={() => avatarInput.current?.click()} className="relative" aria-label="Změnit fotku">
           <Avatar profile={me} size={72} />
-          <span className="absolute -bottom-1 -right-1 rounded-full bg-rose p-1.5 text-white">
+          <span className="absolute -bottom-1 -right-1 rounded-full bg-rose p-1.5 text-on-accent">
             <Camera size={14} />
           </span>
         </button>
@@ -65,6 +66,8 @@ export function ProfileScreen() {
           <p className="mt-1 text-xs text-muted">Pár s: {partner.display_name}</p>
         </div>
       </section>
+
+      <NotificationsCard />
 
       <PeriodEditor key={`${period.start}-${period.end}`} />
 

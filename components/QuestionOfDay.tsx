@@ -9,6 +9,7 @@ import { useRealtime } from "@/lib/useRealtime";
 import { useCouple } from "./CoupleProvider";
 import { Avatar, ErrorText, Spinner, errorMessage } from "./ui";
 import { g } from "@/lib/grammar";
+import { notifyPartner } from "@/lib/push";
 
 export function QuestionOfDay({ day, questionIndex }: { day: string; questionIndex: number }) {
   const { me, partner } = useCouple();
@@ -109,6 +110,7 @@ function AnswerForm({ day, questionIndex, partnerAnswered, onDone }: { day: stri
       setBusy(false);
       return;
     }
+    void notifyPartner(`${me.display_name} ${g(me, "odpověděl", "odpověděla")} na otázku dne`, "Odpověz taky a uvidíte to navzájem.", "/dnes", "answer");
     onDone();
   };
 
@@ -160,6 +162,7 @@ export function Discussion({ day, comments, onDone, readOnly = false }: { day: s
     if (!body.trim()) return;
     setBusy(true);
     await getSupabase().from("question_comments").insert({ day, user_id: me.id, body: body.trim() });
+    void notifyPartner(`${me.display_name} k otázce dne`, body.trim(), "/dnes", "comment");
     setBody("");
     setBusy(false);
     onDone?.();
@@ -176,7 +179,7 @@ export function Discussion({ day, comments, onDone, readOnly = false }: { day: s
           const mineC = c.user_id === me.id;
           return (
             <div key={c.id} className={`flex ${mineC ? "justify-end" : "justify-start"}`}>
-              <div className={`max-w-[85%] rounded-2xl px-3 py-2 text-sm ${mineC ? "rounded-br-sm bg-rose text-white" : "rounded-bl-sm bg-sand"}`}>
+              <div className={`max-w-[85%] rounded-2xl px-3 py-2 text-sm ${mineC ? "rounded-br-sm bg-rose text-on-accent" : "rounded-bl-sm bg-sand"}`}>
                 {!mineC && <p className="text-[11px] font-bold text-muted">{partner.display_name}</p>}
                 {c.body}
               </div>
