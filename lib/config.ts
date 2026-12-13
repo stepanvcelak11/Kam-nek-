@@ -2,11 +2,18 @@
 const DEFAULT_SUPABASE_URL = "https://mnwtyhwmpuhfmgwbucpr.supabase.co";
 const DEFAULT_SUPABASE_KEY = "sb_publishable_JyurQx1_pZa3mfYngxQCkQ_fQLrMT9N";
 
-export const SUPABASE_URL = (process.env.NEXT_PUBLIC_SUPABASE_URL || DEFAULT_SUPABASE_URL)
-  .trim()
-  .replace(/\/(rest|auth)\/v1\/?$/, "")
-  .replace(/\/+$/, "");
-export const SUPABASE_ANON_KEY = (process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || DEFAULT_SUPABASE_KEY).trim();
+function cleanUrl(v: string | undefined) {
+  const u = (v ?? "").trim().replace(/\/(rest|auth)\/v1\/?$/, "").replace(/\/+$/, "");
+  return /^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(u) ? u : null;
+}
+function cleanKey(v: string | undefined) {
+  const k = (v ?? "").trim();
+  return /^(sb_publishable_|eyJ)[A-Za-z0-9._-]+$/.test(k) ? k : null;
+}
+
+// Neplatné hodnoty z prostředí (např. překlep ve Vercelu) se ignorují
+export const SUPABASE_URL = cleanUrl(process.env.NEXT_PUBLIC_SUPABASE_URL) ?? DEFAULT_SUPABASE_URL;
+export const SUPABASE_ANON_KEY = cleanKey(process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) ?? DEFAULT_SUPABASE_KEY;
 /** Výchozí období – použije se, dokud si ho nenastavíte v aplikaci (Profil → Období odloučení). */
 export const DEFAULT_START_DATE = process.env.NEXT_PUBLIC_START_DATE || "2027-01-01";
 export const DEFAULT_END_DATE = process.env.NEXT_PUBLIC_END_DATE || "2027-06-30";
