@@ -139,8 +139,7 @@ export function CoupleProvider({ children }: { children: ReactNode }) {
       <Center>
         <p className="font-serif text-xl">Účet ještě není propojený 🔗</p>
         <p className="text-sm text-muted">
-          V Supabase SQL editoru spusť <code>select public.link_partners(&apos;tvuj@email&apos;, &apos;jeji@email&apos;);</code>{" "}
-          a pak stránku obnov.
+          V Supabase SQL editoru spusť příkaz <code>select public.setup_couple(…)</code> z návodu a pak stránku obnov.
         </p>
         <button
           className="btn-soft"

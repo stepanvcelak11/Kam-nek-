@@ -25,3 +25,16 @@ export const MOOD_LABELS = [
   "Otevři, až nebudeš moct usnout",
   "Otevři, až budeš mít důvod slavit",
 ];
+
+/** Přihlašovací jméno → technický e-mail (musí sedět s public.login_email() v SQL). */
+export function loginSlug(name: string) {
+  return name
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9._-]/g, "");
+}
+export function loginEmail(username: string) {
+  const u = username.trim().toLowerCase();
+  return u.includes("@") ? u : `${loginSlug(u)}@nadalku.app`;
+}

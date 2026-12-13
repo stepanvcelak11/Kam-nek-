@@ -86,6 +86,70 @@ begin
 end $$;
 revoke all on function public.link_partners(text, text) from public, anon, authenticated;
 
+-- Přihlašování jménem místo e-mailu: "stepan" → stepan@nadalku.app
+-- (e-mail je jen technický, nikam se nic neposílá)
+create or replace function public.login_email(username text)
+returns text language sql immutable as $$
+  select case when position('@' in username) > 0 then lower(trim(username))
+              else lower(trim(username)) || '@nadalku.app' end
+$$;
+
+-- Založí (nebo aktualizuje) jeden účet se jménem a heslem. Spouští se jen v SQL editoru.
+create or replace function public.upsert_login(username text, password text, p_display_name text, p_gender text)
+returns uuid language plpgsql security definer set search_path = public, extensions, auth as $$
+declare uid uuid; mail text := public.login_email(username);
+begin
+  if length(coalesce(password, '')) < 6 then
+    raise exception 'Heslo pro "%" musí mít aspoň 6 znaků.', username;
+  end if;
+  select id into uid from auth.users where lower(email) = mail;
+  if uid is null then
+    uid := gen_random_uuid();
+    insert into auth.users (
+      instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+      raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+      confirmation_token, recovery_token, email_change_token_new, email_change
+    ) values (
+      '00000000-0000-0000-0000-000000000000', uid, 'authenticated', 'authenticated', mail,
+      extensions.crypt(password, extensions.gen_salt('bf')), now(),
+      '{"provider":"email","providers":["email"]}'::jsonb,
+      jsonb_build_object('display_name', p_display_name), now(), now(), '', '', '', ''
+    );
+    insert into auth.identities (provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
+    values (uid::text, uid, jsonb_build_object('sub', uid::text, 'email', mail, 'email_verified', true),
+            'email', now(), now(), now());
+  else
+    update auth.users
+       set encrypted_password = extensions.crypt(password, extensions.gen_salt('bf')),
+           email_confirmed_at = coalesce(email_confirmed_at, now()), updated_at = now()
+     where id = uid;
+  end if;
+  insert into public.profiles (id, display_name) values (uid, p_display_name)
+  on conflict (id) do update set display_name = excluded.display_name;
+  update public.profiles set gender = p_gender where id = uid;
+  return uid;
+end $$;
+revoke all on function public.upsert_login(text, text, text, text) from public, anon, authenticated;
+
+-- Vše najednou: dva účty, propojení a období odloučení
+create or replace function public.setup_couple(
+  user_a text, pass_a text, name_a text, gender_a text,
+  user_b text, pass_b text, name_b text, gender_b text,
+  p_start date default null, p_end date default null
+) returns text language plpgsql security definer set search_path = public as $$
+declare a uuid; b uuid;
+begin
+  a := public.upsert_login(user_a, pass_a, name_a, gender_a);
+  b := public.upsert_login(user_b, pass_b, name_b, gender_b);
+  update public.profiles set partner_id = b where id = a;
+  update public.profiles set partner_id = a where id = b;
+  if p_start is not null and p_end is not null then
+    update public.app_settings set start_date = p_start, end_date = p_end where id = 1;
+  end if;
+  return 'Hotovo! Přihlaste se jako "' || user_a || '" a "' || user_b || '".';
+end $$;
+revoke all on function public.setup_couple(text, text, text, text, text, text, text, text, date, date) from public, anon, authenticated;
+
 alter table public.profiles enable row level security;
 
 drop policy if exists "profiles_select" on public.profiles;

@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Camera, Heart, ImagePlus, LogOut, Sparkles, Trash2 } from "lucide-react";
+import { Camera, Heart, ImagePlus, KeyRound, LogOut, Sparkles, Trash2 } from "lucide-react";
 import { getSupabase } from "@/lib/supabase/client";
 import { compressImage, randomId, uploadFile } from "@/lib/media";
 import { formatCzDateTime } from "@/lib/dates";
@@ -71,6 +71,8 @@ export function ProfileScreen() {
       <WelcomeComposer />
 
       <PeriodEditor key={`${period.start}-${period.end}`} />
+
+      <PasswordChange />
 
       <section className="card space-y-2">
         <button className="btn-soft w-full" onClick={showWelcome}>
@@ -191,6 +193,42 @@ function WelcomeComposer() {
           ))}
         </div>
       )}
+    </section>
+  );
+}
+
+function PasswordChange() {
+  const [pw, setPw] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState("");
+  const [error, setError] = useState("");
+
+  const save = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (pw.length < 6) return setError("Heslo musí mít aspoň 6 znaků.");
+    setBusy(true);
+    setError("");
+    const { error } = await getSupabase().auth.updateUser({ password: pw });
+    setBusy(false);
+    if (error) return setError(errorMessage(error));
+    setPw("");
+    setMsg("Heslo změněno ✓");
+    setTimeout(() => setMsg(""), 2500);
+  };
+
+  return (
+    <section className="card">
+      <h2 className="section-title">
+        <KeyRound size={20} className="text-muted" /> Změna hesla
+      </h2>
+      <form onSubmit={save} className="flex gap-2">
+        <input type="password" autoComplete="new-password" className="field py-2.5" aria-label="Nové heslo" value={pw} onChange={(e) => setPw(e.target.value)} />
+        <button className="btn-soft shrink-0 px-4 text-sm" disabled={busy || !pw}>
+          {busy ? <Spinner /> : msg ? "✓" : "Uložit"}
+        </button>
+      </form>
+      {msg && <p className="mt-2 text-sm text-sage">{msg}</p>}
+      <ErrorText>{error}</ErrorText>
     </section>
   );
 }

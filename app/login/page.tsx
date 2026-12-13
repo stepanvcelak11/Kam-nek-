@@ -4,9 +4,10 @@ import { Heart } from "lucide-react";
 import { motion } from "framer-motion";
 import { getSupabase } from "@/lib/supabase/client";
 import { ErrorText, Spinner } from "@/components/ui";
+import { loginEmail } from "@/lib/config";
 
 export default function LoginPage() {
-  const [email, setEmail] = useState("");
+  const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -16,13 +17,13 @@ export default function LoginPage() {
     setBusy(true);
     setError("");
     try {
-      const { error } = await getSupabase().auth.signInWithPassword({ email: email.trim(), password });
+      const { error } = await getSupabase().auth.signInWithPassword({ email: loginEmail(username), password });
       if (error) throw error;
       sessionStorage.removeItem("welcome-seen");
       window.location.href = "/";
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
-      setError(msg.includes("Invalid login") ? "Špatný e-mail nebo heslo." : msg);
+      setError(msg.includes("Invalid login") ? "Špatné jméno nebo heslo." : msg);
       setBusy(false);
     }
   };
@@ -39,8 +40,18 @@ export default function LoginPage() {
 
       <form onSubmit={submit} className="card mt-10 space-y-4 p-5">
         <div>
-          <label className="label" htmlFor="email">E-mail</label>
-          <input id="email" type="email" autoComplete="email" required className="field" value={email} onChange={(e) => setEmail(e.target.value)} />
+          <label className="label" htmlFor="username">Jméno</label>
+          <input
+            id="username"
+            autoComplete="username"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
+            required
+            className="field"
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+          />
         </div>
         <div>
           <label className="label" htmlFor="password">Heslo</label>
