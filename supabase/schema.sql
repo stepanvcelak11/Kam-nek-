@@ -1,0 +1,557 @@
+-- =====================================================================
+--  "Kam-nek" – soukromá PWA pro dva
+--  Kompletní schéma pro Supabase: tabulky, RLS, funkce, triggery,
+--  Storage buckety + politiky a Realtime.
+--  Spusť celé najednou v Supabase → SQL Editor → New query → Run.
+--  Skript je idempotentní tam, kde to jde (lze ho pustit znovu).
+-- =====================================================================
+
+create extension if not exists "pgcrypto";
+
+-- ---------------------------------------------------------------------
+-- 0) Konfigurace: časové pásmo, podle kterého se počítá "dnešní den".
+--    Pokud bude jeden z vás v jiném pásmu, dohodněte se na jednom
+--    (obvykle Europe/Prague) a stejné dejte do .env.local.
+-- ---------------------------------------------------------------------
+create or replace function public.app_timezone()
+returns text language sql immutable as $$ select 'Europe/Prague'::text $$;
+
+create or replace function public.today_local()
+returns date language sql stable as $$
+  select (now() at time zone public.app_timezone())::date
+$$;
+
+-- ---------------------------------------------------------------------
+-- 1) PROFILY
+-- ---------------------------------------------------------------------
+create table if not exists public.profiles (
+  id           uuid primary key references auth.users(id) on delete cascade,
+  display_name text not null default 'Já',
+  avatar_url   text,                       -- cesta v bucketu daily-photos
+  partner_id   uuid references public.profiles(id) on delete set null,
+  created_at   timestamptz not null default now()
+);
+
+-- Automatické založení profilu při vytvoření uživatele v Auth
+create or replace function public.handle_new_user()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  insert into public.profiles (id, display_name)
+  values (
+    new.id,
+    coalesce(new.raw_user_meta_data->>'display_name', split_part(new.email, '@', 1))
+  )
+  on conflict (id) do nothing;
+  return new;
+end $$;
+
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created
+  after insert on auth.users
+  for each row execute function public.handle_new_user();
+
+-- Doplnění profilů pro uživatele, kteří už existovali před spuštěním skriptu
+insert into public.profiles (id, display_name)
+select u.id, split_part(u.email, '@', 1) from auth.users u
+on conflict (id) do nothing;
+
+-- Pomocné funkce (security definer => žádná rekurze v RLS)
+create or replace function public.partner_id()
+returns uuid language sql stable security definer set search_path = public as $$
+  select partner_id from public.profiles where id = auth.uid()
+$$;
+
+create or replace function public.is_member()
+returns boolean language sql stable security definer set search_path = public as $$
+  select exists (
+    select 1 from public.profiles
+    where id = auth.uid() and partner_id is not null
+  )
+$$;
+
+-- Propojení dvojice – spouští se JEN ručně v SQL editoru (ne z aplikace)
+create or replace function public.link_partners(email_a text, email_b text)
+returns void language plpgsql security definer set search_path = public as $$
+declare a uuid; b uuid;
+begin
+  select id into a from auth.users where lower(email) = lower(email_a);
+  select id into b from auth.users where lower(email) = lower(email_b);
+  if a is null or b is null then
+    raise exception 'Uživatel nenalezen – zkontroluj e-maily.';
+  end if;
+  update public.profiles set partner_id = b where id = a;
+  update public.profiles set partner_id = a where id = b;
+end $$;
+revoke all on function public.link_partners(text, text) from public, anon, authenticated;
+
+alter table public.profiles enable row level security;
+
+drop policy if exists "profiles_select" on public.profiles;
+create policy "profiles_select" on public.profiles for select to authenticated
+  using (id = auth.uid() or id = public.partner_id());
+
+drop policy if exists "profiles_update_own" on public.profiles;
+create policy "profiles_update_own" on public.profiles for update to authenticated
+  using (id = auth.uid()) with check (id = auth.uid());
+
+-- Uživatel smí měnit jen jméno a avatar, nikdy partner_id
+revoke update on public.profiles from authenticated, anon;
+grant  update (display_name, avatar_url) on public.profiles to authenticated;
+
+-- ---------------------------------------------------------------------
+-- 2) UVÍTACÍ OBRAZOVKA – vzkaz + fotka od partnera
+--    Zobrazuje se poslední vzkaz, který mi partner napsal.
+-- ---------------------------------------------------------------------
+create table if not exists public.welcome_notes (
+  id           uuid primary key default gen_random_uuid(),
+  author_id    uuid not null references public.profiles(id) on delete cascade,
+  recipient_id uuid not null references public.profiles(id) on delete cascade,
+  message      text not null check (char_length(message) between 1 and 500),
+  photo_path   text,                       -- daily-photos/{author}/welcome/...
+  created_at   timestamptz not null default now()
+);
+create index if not exists welcome_notes_recipient_idx
+  on public.welcome_notes (recipient_id, created_at desc);
+
+alter table public.welcome_notes enable row level security;
+
+drop policy if exists "welcome_select" on public.welcome_notes;
+create policy "welcome_select" on public.welcome_notes for select to authenticated
+  using (author_id = auth.uid() or recipient_id = auth.uid());
+
+drop policy if exists "welcome_insert" on public.welcome_notes;
+create policy "welcome_insert" on public.welcome_notes for insert to authenticated
+  with check (author_id = auth.uid() and recipient_id = public.partner_id());
+
+drop policy if exists "welcome_delete" on public.welcome_notes;
+create policy "welcome_delete" on public.welcome_notes for delete to authenticated
+  using (author_id = auth.uid());
+
+-- ---------------------------------------------------------------------
+-- 3) FOTKA DNE (BeReal pro dva)
+-- ---------------------------------------------------------------------
+create table if not exists public.daily_photos (
+  id         uuid primary key default gen_random_uuid(),
+  user_id    uuid not null references public.profiles(id) on delete cascade,
+  day        date not null,
+  photo_path text not null,                -- daily-photos/{user}/{day}-{rand}.jpg
+  caption    text check (caption is null or char_length(caption) <= 140),
+  created_at timestamptz not null default now(),
+  unique (user_id, day)
+);
+create index if not exists daily_photos_day_idx on public.daily_photos (day desc);
+
+create or replace function public.i_have_photo(p_day date)
+returns boolean language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.daily_photos where user_id = auth.uid() and day = p_day)
+$$;
+
+alter table public.daily_photos enable row level security;
+
+-- Partnerovu fotku vidím, až když mám svou (nebo když je den už minulý → archiv)
+drop policy if exists "photos_select" on public.daily_photos;
+create policy "photos_select" on public.daily_photos for select to authenticated
+  using (
+    user_id = auth.uid()
+    or (user_id = public.partner_id()
+        and (day < public.today_local() or public.i_have_photo(day)))
+  );
+
+drop policy if exists "photos_insert" on public.daily_photos;
+create policy "photos_insert" on public.daily_photos for insert to authenticated
+  with check (
+    user_id = auth.uid() and public.is_member()
+    and day between public.today_local() - 1 and public.today_local() + 1
+  );
+
+drop policy if exists "photos_update_own_today" on public.daily_photos;
+create policy "photos_update_own_today" on public.daily_photos for update to authenticated
+  using (user_id = auth.uid() and day >= public.today_local() - 1)
+  with check (user_id = auth.uid());
+
+-- Emoji reakce (jedna reakce od každého na fotku, lze změnit)
+create table if not exists public.photo_reactions (
+  id         uuid primary key default gen_random_uuid(),
+  photo_id   uuid not null references public.daily_photos(id) on delete cascade,
+  user_id    uuid not null references public.profiles(id) on delete cascade,
+  emoji      text not null check (emoji in ('❤️','😂','🥺','🔥')),
+  created_at timestamptz not null default now(),
+  unique (photo_id, user_id)
+);
+
+alter table public.photo_reactions enable row level security;
+
+drop policy if exists "reactions_select" on public.photo_reactions;
+create policy "reactions_select" on public.photo_reactions for select to authenticated
+  using (exists (select 1 from public.daily_photos p where p.id = photo_id)); -- dědí RLS fotek
+
+drop policy if exists "reactions_write" on public.photo_reactions;
+create policy "reactions_write" on public.photo_reactions for insert to authenticated
+  with check (user_id = auth.uid() and exists (select 1 from public.daily_photos p where p.id = photo_id));
+
+drop policy if exists "reactions_update" on public.photo_reactions;
+create policy "reactions_update" on public.photo_reactions for update to authenticated
+  using (user_id = auth.uid()) with check (user_id = auth.uid());
+
+drop policy if exists "reactions_delete" on public.photo_reactions;
+create policy "reactions_delete" on public.photo_reactions for delete to authenticated
+  using (user_id = auth.uid());
+
+-- ---------------------------------------------------------------------
+-- 4) OTÁZKA DNE (Tipovačka)
+-- ---------------------------------------------------------------------
+create table if not exists public.answers (
+  id             uuid primary key default gen_random_uuid(),
+  user_id        uuid not null references public.profiles(id) on delete cascade,
+  day            date not null,
+  question_index int  not null check (question_index between 0 and 179),
+  my_answer      text not null check (char_length(my_answer) between 1 and 1000),
+  partner_guess  text not null check (char_length(partner_guess) between 1 and 1000),
+  created_at     timestamptz not null default now(),
+  unique (user_id, day)
+);
+create index if not exists answers_day_idx on public.answers (day desc);
+
+create or replace function public.i_have_answer(p_day date)
+returns boolean language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.answers where user_id = auth.uid() and day = p_day)
+$$;
+
+alter table public.answers enable row level security;
+
+drop policy if exists "answers_select" on public.answers;
+create policy "answers_select" on public.answers for select to authenticated
+  using (
+    user_id = auth.uid()
+    or (user_id = public.partner_id()
+        and (day < public.today_local() or public.i_have_answer(day)))
+  );
+
+-- Odpověď nelze po odeslání měnit (žádná UPDATE politika) – férovost tipů
+drop policy if exists "answers_insert" on public.answers;
+create policy "answers_insert" on public.answers for insert to authenticated
+  with check (
+    user_id = auth.uid() and public.is_member()
+    and day between public.today_local() - 1 and public.today_local() + 1
+  );
+
+-- Stav partnera bez odhalení obsahu (pro rozmazanou kartu / "Čekáme na odpověď")
+create or replace function public.partner_status(p_day date)
+returns table (partner_has_photo boolean, partner_has_answer boolean)
+language sql stable security definer set search_path = public as $$
+  select
+    exists (select 1 from public.daily_photos where user_id = public.partner_id() and day = p_day),
+    exists (select 1 from public.answers      where user_id = public.partner_id() and day = p_day)
+$$;
+
+-- Hodnocení tipu: "Trefa!" / "Vedle".
+-- rater = ten, o jehož odpověď šlo; guesser = partner, který tipoval.
+create table if not exists public.guess_ratings (
+  id         uuid primary key default gen_random_uuid(),
+  day        date not null,
+  rater_id   uuid not null references public.profiles(id) on delete cascade,
+  guesser_id uuid not null references public.profiles(id) on delete cascade,
+  correct    boolean not null,
+  created_at timestamptz not null default now(),
+  unique (day, rater_id)
+);
+
+alter table public.guess_ratings enable row level security;
+
+drop policy if exists "ratings_select" on public.guess_ratings;
+create policy "ratings_select" on public.guess_ratings for select to authenticated
+  using (rater_id = auth.uid() or guesser_id = auth.uid());
+
+drop policy if exists "ratings_insert" on public.guess_ratings;
+create policy "ratings_insert" on public.guess_ratings for insert to authenticated
+  with check (
+    rater_id = auth.uid() and guesser_id = public.partner_id()
+    and public.i_have_answer(day)
+    and exists (select 1 from public.answers a where a.user_id = guesser_id and a.day = guess_ratings.day)
+  );
+
+drop policy if exists "ratings_update" on public.guess_ratings;
+create policy "ratings_update" on public.guess_ratings for update to authenticated
+  using (rater_id = auth.uid()) with check (rater_id = auth.uid());
+
+-- Skóre: kolik tref nasbíral každý z dvojice
+create or replace function public.scoreboard()
+returns table (user_id uuid, points bigint)
+language sql stable security definer set search_path = public as $$
+  select p.id, count(r.id) filter (where r.correct)
+  from public.profiles p
+  left join public.guess_ratings r on r.guesser_id = p.id
+  where p.id in (auth.uid(), public.partner_id())
+  group by p.id
+$$;
+
+-- Komentáře pod otázkou
+create table if not exists public.question_comments (
+  id         uuid primary key default gen_random_uuid(),
+  day        date not null,
+  user_id    uuid not null references public.profiles(id) on delete cascade,
+  body       text not null check (char_length(body) between 1 and 500),
+  created_at timestamptz not null default now()
+);
+create index if not exists question_comments_day_idx on public.question_comments (day, created_at);
+
+alter table public.question_comments enable row level security;
+
+drop policy if exists "comments_select" on public.question_comments;
+create policy "comments_select" on public.question_comments for select to authenticated
+  using (user_id = auth.uid() or user_id = public.partner_id());
+
+drop policy if exists "comments_insert" on public.question_comments;
+create policy "comments_insert" on public.question_comments for insert to authenticated
+  with check (user_id = auth.uid() and public.is_member());
+
+drop policy if exists "comments_delete" on public.question_comments;
+create policy "comments_delete" on public.question_comments for delete to authenticated
+  using (user_id = auth.uid());
+
+-- Témata k večernímu hovoru
+create table if not exists public.call_topics (
+  id             uuid primary key default gen_random_uuid(),
+  day            date not null unique,
+  question_index int  not null check (question_index between 0 and 179),
+  added_by       uuid not null references public.profiles(id) on delete cascade,
+  done           boolean not null default false,
+  done_at        timestamptz,
+  created_at     timestamptz not null default now()
+);
+
+alter table public.call_topics enable row level security;
+
+drop policy if exists "topics_select" on public.call_topics;
+create policy "topics_select" on public.call_topics for select to authenticated
+  using (public.is_member());
+
+drop policy if exists "topics_insert" on public.call_topics;
+create policy "topics_insert" on public.call_topics for insert to authenticated
+  with check (added_by = auth.uid() and public.is_member());
+
+drop policy if exists "topics_update" on public.call_topics;
+create policy "topics_update" on public.call_topics for update to authenticated
+  using (public.is_member()) with check (public.is_member());
+
+drop policy if exists "topics_delete" on public.call_topics;
+create policy "topics_delete" on public.call_topics for delete to authenticated
+  using (public.is_member());
+
+-- ---------------------------------------------------------------------
+-- 5) ČASOVÉ KAPSLE
+--    Příjemce vidí obsah (text, fotka, hlas) až po odemčení. Do té doby
+--    dostává jen "obálku" přes funkci capsule_envelopes().
+-- ---------------------------------------------------------------------
+create table if not exists public.capsules (
+  id           uuid primary key default gen_random_uuid(),
+  author_id    uuid not null references public.profiles(id) on delete cascade,
+  recipient_id uuid not null references public.profiles(id) on delete cascade,
+  title        text not null check (char_length(title) between 1 and 120),
+  body         text check (body is null or char_length(body) <= 5000),
+  photo_path   text,                      -- voice-capsules/{author}/{capsule}/photo.jpg
+  voice_path   text,                      -- voice-capsules/{author}/{capsule}/voice.webm
+  lock_type    text not null check (lock_type in ('time', 'mood')),
+  unlock_at    timestamptz,
+  mood_label   text check (mood_label is null or char_length(mood_label) <= 120),
+  opened_at    timestamptz,
+  created_at   timestamptz not null default now(),
+  check (
+    (lock_type = 'time' and unlock_at is not null) or
+    (lock_type = 'mood' and mood_label is not null)
+  ),
+  check (body is not null or photo_path is not null or voice_path is not null)
+);
+create index if not exists capsules_recipient_idx on public.capsules (recipient_id, created_at desc);
+
+alter table public.capsules enable row level security;
+
+drop policy if exists "capsules_select" on public.capsules;
+create policy "capsules_select" on public.capsules for select to authenticated
+  using (
+    author_id = auth.uid()
+    or (recipient_id = auth.uid() and (
+          (lock_type = 'time' and unlock_at <= now())
+       or (lock_type = 'mood' and opened_at is not null)))
+  );
+
+drop policy if exists "capsules_insert" on public.capsules;
+create policy "capsules_insert" on public.capsules for insert to authenticated
+  with check (
+    author_id = auth.uid() and recipient_id = public.partner_id() and opened_at is null
+  );
+
+-- Autor smí doplnit cesty k médiím po uploadu, dokud kapsle není otevřená
+drop policy if exists "capsules_update_author" on public.capsules;
+create policy "capsules_update_author" on public.capsules for update to authenticated
+  using (author_id = auth.uid() and opened_at is null)
+  with check (author_id = auth.uid() and opened_at is null);
+
+drop policy if exists "capsules_delete_author" on public.capsules;
+create policy "capsules_delete_author" on public.capsules for delete to authenticated
+  using (author_id = auth.uid());
+
+-- Obálky přijatých kapslí (bez obsahu)
+create or replace function public.capsule_envelopes()
+returns table (
+  id uuid, author_id uuid, title text, lock_type text, unlock_at timestamptz,
+  mood_label text, opened_at timestamptz, created_at timestamptz,
+  has_text boolean, has_photo boolean, has_voice boolean, is_unlocked boolean
+)
+language sql stable security definer set search_path = public as $$
+  select c.id, c.author_id, c.title, c.lock_type, c.unlock_at, c.mood_label,
+         c.opened_at, c.created_at,
+         c.body is not null, c.photo_path is not null, c.voice_path is not null,
+         (c.lock_type = 'time' and c.unlock_at <= now())
+           or (c.lock_type = 'mood' and c.opened_at is not null)
+  from public.capsules c
+  where c.recipient_id = auth.uid()
+  order by c.created_at desc
+$$;
+
+-- Otevření kapsle příjemcem (nouzová obálka kdykoliv, časová až po datu)
+create or replace function public.open_capsule(p_id uuid)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  update public.capsules
+     set opened_at = now()
+   where id = p_id
+     and recipient_id = auth.uid()
+     and opened_at is null
+     and (lock_type = 'mood' or (lock_type = 'time' and unlock_at <= now()));
+end $$;
+
+-- ---------------------------------------------------------------------
+-- 6) WISHLIST PO NÁVRATU
+-- ---------------------------------------------------------------------
+create table if not exists public.wishlist_items (
+  id         uuid primary key default gen_random_uuid(),
+  title      text not null check (char_length(title) between 1 and 120),
+  note       text check (note is null or char_length(note) <= 500),
+  category   text not null default 'jine'
+             check (category in ('jidlo', 'vylet', 'doma', 'rande', 'jine')),
+  priority   boolean not null default false,
+  done       boolean not null default false,
+  done_at    timestamptz,
+  created_by uuid not null references public.profiles(id) on delete cascade,
+  created_at timestamptz not null default now()
+);
+
+alter table public.wishlist_items enable row level security;
+
+drop policy if exists "wishlist_select" on public.wishlist_items;
+create policy "wishlist_select" on public.wishlist_items for select to authenticated
+  using (public.is_member());
+
+drop policy if exists "wishlist_insert" on public.wishlist_items;
+create policy "wishlist_insert" on public.wishlist_items for insert to authenticated
+  with check (created_by = auth.uid() and public.is_member());
+
+drop policy if exists "wishlist_update" on public.wishlist_items;
+create policy "wishlist_update" on public.wishlist_items for update to authenticated
+  using (public.is_member()) with check (public.is_member());
+
+drop policy if exists "wishlist_delete" on public.wishlist_items;
+create policy "wishlist_delete" on public.wishlist_items for delete to authenticated
+  using (public.is_member());
+
+-- ---------------------------------------------------------------------
+-- 7) PRÁVA NA FUNKCE
+-- ---------------------------------------------------------------------
+revoke execute on function public.partner_status(date)   from public, anon;
+revoke execute on function public.scoreboard()           from public, anon;
+revoke execute on function public.capsule_envelopes()    from public, anon;
+revoke execute on function public.open_capsule(uuid)     from public, anon;
+grant  execute on function public.partner_status(date)   to authenticated;
+grant  execute on function public.scoreboard()           to authenticated;
+grant  execute on function public.capsule_envelopes()    to authenticated;
+grant  execute on function public.open_capsule(uuid)     to authenticated;
+
+-- ---------------------------------------------------------------------
+-- 8) STORAGE – soukromé buckety
+-- ---------------------------------------------------------------------
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values
+  ('daily-photos',   'daily-photos',   false, 5242880,
+     array['image/jpeg','image/png','image/webp']),
+  ('voice-capsules', 'voice-capsules', false, 20971520,
+     array['audio/webm','audio/ogg','audio/mp4','audio/mpeg','audio/aac','audio/wav',
+           'image/jpeg','image/png','image/webp'])
+on conflict (id) do update
+  set public = excluded.public,
+      file_size_limit = excluded.file_size_limit,
+      allowed_mime_types = excluded.allowed_mime_types;
+
+-- daily-photos: cesty {user_id}/{day}-x.jpg, {user_id}/welcome/x.jpg, {user_id}/avatar/x.jpg
+drop policy if exists "daily_photos_upload_own" on storage.objects;
+create policy "daily_photos_upload_own" on storage.objects for insert to authenticated
+  with check (
+    bucket_id = 'daily-photos'
+    and (storage.foldername(name))[1] = auth.uid()::text
+    and public.is_member()
+  );
+
+drop policy if exists "daily_photos_update_own" on storage.objects;
+create policy "daily_photos_update_own" on storage.objects for update to authenticated
+  using (bucket_id = 'daily-photos' and (storage.foldername(name))[1] = auth.uid()::text);
+
+drop policy if exists "daily_photos_delete_own" on storage.objects;
+create policy "daily_photos_delete_own" on storage.objects for delete to authenticated
+  using (bucket_id = 'daily-photos' and (storage.foldername(name))[1] = auth.uid()::text);
+
+-- Čtení: vlastní soubory, nebo soubor, na který odkazuje řádek, který smím vidět
+-- (RLS tabulek tak hlídá i zámek fotky dne).
+drop policy if exists "daily_photos_read" on storage.objects;
+create policy "daily_photos_read" on storage.objects for select to authenticated
+  using (
+    bucket_id = 'daily-photos' and (
+      (storage.foldername(name))[1] = auth.uid()::text
+      or exists (select 1 from public.daily_photos  d where d.photo_path = name)
+      or exists (select 1 from public.welcome_notes w where w.photo_path = name)
+      or exists (select 1 from public.profiles      p where p.avatar_url = name)
+    )
+  );
+
+-- voice-capsules: cesty {author_id}/{capsule_id}/voice.webm | photo.jpg
+drop policy if exists "capsules_upload_own" on storage.objects;
+create policy "capsules_upload_own" on storage.objects for insert to authenticated
+  with check (
+    bucket_id = 'voice-capsules'
+    and (storage.foldername(name))[1] = auth.uid()::text
+    and public.is_member()
+  );
+
+drop policy if exists "capsules_delete_own" on storage.objects;
+create policy "capsules_delete_own" on storage.objects for delete to authenticated
+  using (bucket_id = 'voice-capsules' and (storage.foldername(name))[1] = auth.uid()::text);
+
+-- Příjemce čte médium jen u odemčené kapsle (RLS tabulky capsules)
+drop policy if exists "capsules_read" on storage.objects;
+create policy "capsules_read" on storage.objects for select to authenticated
+  using (
+    bucket_id = 'voice-capsules' and (
+      (storage.foldername(name))[1] = auth.uid()::text
+      or exists (select 1 from public.capsules c where c.id::text = (storage.foldername(name))[2])
+    )
+  );
+
+-- ---------------------------------------------------------------------
+-- 9) REALTIME
+-- ---------------------------------------------------------------------
+do $$
+declare t text;
+begin
+  foreach t in array array[
+    'daily_photos','photo_reactions','answers','guess_ratings',
+    'question_comments','call_topics','capsules','wishlist_items','welcome_notes'
+  ] loop
+    if not exists (
+      select 1 from pg_publication_tables
+      where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = t
+    ) then
+      execute format('alter publication supabase_realtime add table public.%I', t);
+    end if;
+  end loop;
+end $$;
+
+-- Hotovo ✔
