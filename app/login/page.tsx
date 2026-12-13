@@ -4,9 +4,15 @@ import { Heart } from "lucide-react";
 import { motion } from "framer-motion";
 import { getSupabase } from "@/lib/supabase/client";
 import { ErrorText, Spinner } from "@/components/ui";
-import { loginEmail } from "@/lib/config";
+import { isConfigured, loginEmail } from "@/lib/config";
+import { MissingConfig } from "@/components/CoupleProvider";
 
 export default function LoginPage() {
+  if (!isConfigured) return <MissingConfig />;
+  return <LoginForm />;
+}
+
+function LoginForm() {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);

@@ -5,7 +5,7 @@ import { getSupabase } from "@/lib/supabase/client";
 import type { Profile } from "@/lib/types";
 import { useRealtime } from "@/lib/useRealtime";
 import { setPeriod } from "@/lib/dates";
-import { DEFAULT_END_DATE, DEFAULT_START_DATE } from "@/lib/config";
+import { DEFAULT_END_DATE, DEFAULT_START_DATE, isConfigured } from "@/lib/config";
 
 type Score = { me: number; partner: number };
 
@@ -41,6 +41,23 @@ type State =
   | { status: "ready"; user: User; me: Profile; partner: Profile };
 
 export function CoupleProvider({ children }: { children: ReactNode }) {
+  if (!isConfigured) return <MissingConfig />;
+  return <CoupleProviderInner>{children}</CoupleProviderInner>;
+}
+
+export function MissingConfig() {
+  return (
+    <Center>
+      <p className="font-serif text-xl">Aplikace ještě není připojená k Supabase</p>
+      <p className="text-sm text-muted">
+        Ve Vercelu otevři projekt → <b>Settings → Environment Variables</b>, přidej <code>NEXT_PUBLIC_SUPABASE_URL</code> a{" "}
+        <code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code> a pak dej v <b>Deployments</b> u posledního nasazení <b>Redeploy</b>.
+      </p>
+    </Center>
+  );
+}
+
+function CoupleProviderInner({ children }: { children: ReactNode }) {
   const [state, setState] = useState<State>({ status: "loading" });
   const [score, setScore] = useState<Score>({ me: 0, partner: 0 });
   const [topicsOpen, setTopicsOpen] = useState(false);
