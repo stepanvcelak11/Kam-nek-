@@ -1,7 +1,30 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" fill="#2c6e62"/>
-  <ellipse cx="256" cy="372" rx="150" ry="62" fill="#e6e8e3"/>
-  <ellipse cx="246" cy="262" rx="110" ry="54" fill="#c9cfc6" transform="rotate(-6 246 262)"/>
-  <ellipse cx="262" cy="170" rx="66" ry="40" fill="#d99a32" transform="rotate(8 262 170)"/>
-  <ellipse cx="236" cy="156" rx="18" ry="9" fill="#fff" fill-opacity=".45" transform="rotate(8 236 156)"/>
+  <defs>
+    <radialGradient id="bg" cx="30%" cy="20%" r="95%">
+      <stop offset="0" stop-color="#3a8576"/>
+      <stop offset="1" stop-color="#1f564c"/>
+    </radialGradient>
+    <radialGradient id="stone" cx="35%" cy="25%" r="85%">
+      <stop offset="0" stop-color="#eef0ea"/>
+      <stop offset="0.55" stop-color="#c9cec6"/>
+      <stop offset="1" stop-color="#8f988e"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <g transform="translate(-9 -20)">
+  <ellipse cx="262" cy="392" rx="178" ry="18" fill="#0f2f29" fill-opacity=".5"/>
+  <!-- jeden pevný kámen: široký, nepravidelný, stojí pevně na zemi -->
+  <path d="M96 340 C 80 284 112 214 180 182 C 226 160 270 150 318 160 C 380 172 430 214 438 280 C 444 330 422 376 366 388 C 314 398 214 400 156 392 C 120 386 104 368 96 340 Z" fill="url(#stone)"/>
+  <!-- zrnitost kamene -->
+  <g fill="#6f786f" fill-opacity=".35">
+    <circle cx="160" cy="300" r="5"/><circle cx="188" cy="348" r="4"/><circle cx="372" cy="330" r="5"/>
+    <circle cx="396" cy="262" r="3.5"/><circle cx="330" cy="366" r="3.5"/><circle cx="142" cy="352" r="3"/>
+    <circle cx="352" cy="214" r="3"/>
+  </g>
+  <!-- odlesk -->
+  <path d="M146 250 C 166 216 202 194 248 184" stroke="#ffffff" stroke-opacity=".7" stroke-width="13" stroke-linecap="round" fill="none"/>
+  <!-- vyryté srdce: stín + zlatá výplň -->
+  <path d="M266 344 C 236 322 216 304 216 281 C 216 265 228 253 243 253 C 253 253 261 258 266 267 C 271 258 279 253 289 253 C 304 253 316 265 316 281 C 316 304 296 322 266 344 Z" fill="#6f5320" fill-opacity=".45" transform="translate(0 -3)"/>
+  <path d="M266 344 C 236 322 216 304 216 281 C 216 265 228 253 243 253 C 253 253 261 258 266 267 C 271 258 279 253 289 253 C 304 253 316 265 316 281 C 316 304 296 322 266 344 Z" fill="#d99a32" transform="translate(0 1)"/>
+  </g>
 </svg>
