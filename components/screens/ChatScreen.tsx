@@ -144,7 +144,7 @@ export function ChatScreen() {
         <div ref={bottom} />
       </div>
 
-      <div className="fixed inset-x-0 bottom-[calc(58px+env(safe-area-inset-bottom))] z-30 mx-auto w-full max-w-[480px] border-t border-line bg-cream/95 px-3 pb-2 pt-2 backdrop-blur-md">
+      <div className="fixed inset-x-0 bottom-[calc(58px+var(--nav-safe))] z-30 mx-auto w-full max-w-[480px] border-t border-line bg-cream/95 px-3 pb-2 pt-2 backdrop-blur-md">
         {showStatus && (
           <div className="mb-2">
             <QuickStatus compact onSent={() => { setShowStatus(false); void load(); }} />

@@ -19,7 +19,7 @@ export function BottomNav() {
   const { me } = useCouple();
   const unread = useUnread(me.id);
   return (
-    <nav className="pb-safe fixed inset-x-0 bottom-0 z-40 mx-auto w-full max-w-[480px] border-t border-line bg-paper/95 backdrop-blur-md">
+    <nav className="pb-nav fixed inset-x-0 bottom-0 z-40 mx-auto w-full max-w-[480px] border-t border-line bg-paper/95 backdrop-blur-md">
       <ul className="flex">
         {TABS.map(({ href, label, Icon }) => {
           const active = href === "/" ? path === "/" : path.startsWith(href);

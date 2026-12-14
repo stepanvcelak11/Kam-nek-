@@ -126,6 +126,13 @@ input[type="datetime-local"]::-webkit-date-and-time-value {
 .pb-safe {
   padding-bottom: env(safe-area-inset-bottom);
 }
+:root {
+  /* spodní lišta sedí níž, blíž k okraji (jako nativní aplikace) */
+  --nav-safe: max(calc(env(safe-area-inset-bottom) - 20px), 6px);
+}
+.pb-nav {
+  padding-bottom: var(--nav-safe);
+}
 .pt-safe {
   padding-top: env(safe-area-inset-top);
 }
