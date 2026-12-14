@@ -1,5 +1,5 @@
 // Jednoduchý service worker: statické soubory z cache, stránky ze sítě (offline záloha).
-const CACHE = "kaminek-v4";
+const CACHE = "kaminek-v5";
 const OFFLINE_HTML =
   '<!doctype html><html lang="cs"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
   '<body style="font-family:system-ui;background:#fbf6ee;color:#3b2f2a;display:grid;place-items:center;height:100vh;margin:0;text-align:center">' +
@@ -49,8 +49,8 @@ self.addEventListener("push", (event) => {
   event.waitUntil(
     self.registration.showNotification(data.title || "Kamínek", {
       body: data.body || "",
-      icon: "/icons/icon-192.png?v=3",
-      badge: "/icons/icon-192.png?v=3",
+      icon: "/icons/icon-192.png?v=4",
+      badge: "/icons/icon-192.png?v=4",
       tag: data.tag || "kaminek",
       renotify: true,
       data: { url: data.url || "/" },

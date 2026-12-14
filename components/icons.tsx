@@ -16,9 +16,9 @@ import {
 export function Pebble({ size = 32, className = "" }: { size?: number; className?: string }) {
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" className={className} aria-hidden>
-      <path d="M7 33 L 14 24 L 31 21 L 49 23 L 56 30 L 54 36 L 12 37 Z" fill="currentColor" opacity=".45" />
-      <path d="M7 33 L 12 37 L 54 36 L 56 30 L 57 39 L 52 47 L 14 47.5 L 7 41 Z" fill="currentColor" opacity=".75" />
-      <path d="M32 45 C 29 42.8 27 41 27 38.8 C 27 37.3 28.1 36.2 29.6 36.2 C 30.6 36.2 31.5 36.7 32 37.6 C 32.5 36.7 33.4 36.2 34.4 36.2 C 35.9 36.2 37 37.3 37 38.8 C 37 41 35 42.8 32 45 Z" fill="none" stroke="#d99a32" strokeWidth="1.6" strokeLinejoin="round" transform="translate(32 42) scale(.8) translate(-32 -40.6)" />
+      <path d="M10 36 C 9 29 15 24 25 23 C 32 22 38 22 44 23.5 C 51 25 55 30 54 35 C 53 40.5 48 44 39 45 C 32 45.6 24 45.4 19 43.5 C 14 42 10.5 39.5 10 36 Z" fill="currentColor" opacity=".55" />
+      <path d="M8 47 L 11 38 L 13 47 Z M 14 47 L 18 39.5 L 19 47 Z M 44 47 L 48 39 L 49 47 Z M 50 47 L 55 37 L 55 47 Z M 25 47 L 27 42 L 29 47 Z M 36 47 L 39 41.5 L 40 47 Z" fill="#6f9a62" />
+      <path d="M6 47 H 58" stroke="#6f9a62" strokeWidth="2" strokeLinecap="round" />
     </svg>
   );
 }
