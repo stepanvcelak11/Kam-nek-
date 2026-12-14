@@ -9,7 +9,7 @@ import { NotificationsCard } from "@/components/NotificationsCard";
 import { Avatar, ErrorText, Spinner, errorMessage } from "@/components/ui";
 
 export function ProfileScreen() {
-  const { me, partner, refreshProfiles, period } = useCouple();
+  const { me, refreshProfiles, period } = useCouple();
   const [name, setName] = useState(me.display_name);
   const [savingName, setSavingName] = useState(false);
   const avatarInput = useRef<HTMLInputElement>(null);
@@ -63,7 +63,6 @@ export function ProfileScreen() {
               </button>
             ))}
           </div>
-          <p className="mt-1 text-xs text-muted">Pár s: {partner.display_name}</p>
         </div>
       </section>
 
