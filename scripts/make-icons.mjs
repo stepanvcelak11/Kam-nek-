@@ -7,7 +7,7 @@ await sharp(svg).resize(192).png().toFile(out("icon-192.png"));
 await sharp(svg).resize(512).png().toFile(out("icon-512.png"));
 await sharp(svg).resize(180).png().toFile(out("apple-touch-icon.png"));
 // maskable: menší srdce s okrajem (safe zone 80 %)
-await sharp({ create: { width: 512, height: 512, channels: 4, background: "#2c6e62" } })
+await sharp({ create: { width: 512, height: 512, channels: 4, background: "#62ad9c" } })
   .composite([{ input: await sharp(svg).resize(410).png().toBuffer(), gravity: "center" }])
   .png()
   .toFile(out("maskable-512.png"));
