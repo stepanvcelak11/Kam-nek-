@@ -1,30 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <defs>
-    <radialGradient id="bg" cx="30%" cy="20%" r="95%">
-      <stop offset="0" stop-color="#3a8576"/>
-      <stop offset="1" stop-color="#1f564c"/>
-    </radialGradient>
-    <radialGradient id="stone" cx="35%" cy="25%" r="85%">
-      <stop offset="0" stop-color="#eef0ea"/>
-      <stop offset="0.55" stop-color="#c9cec6"/>
-      <stop offset="1" stop-color="#8f988e"/>
-    </radialGradient>
+    <radialGradient id="bg" cx="30%" cy="20%" r="95%"><stop offset="0" stop-color="#3a8576"/><stop offset="1" stop-color="#1f564c"/></radialGradient>
+    <linearGradient id="top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8bdb3"/><stop offset="1" stop-color="#9aa196"/></linearGradient>
+    <linearGradient id="front" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7f877c"/><stop offset="1" stop-color="#5f675d"/></linearGradient>
   </defs>
   <rect width="512" height="512" fill="url(#bg)"/>
-  <g transform="translate(-9 -20)">
-  <ellipse cx="262" cy="392" rx="178" ry="18" fill="#0f2f29" fill-opacity=".5"/>
-  <!-- jeden pevný kámen: široký, nepravidelný, stojí pevně na zemi -->
-  <path d="M96 340 C 80 284 112 214 180 182 C 226 160 270 150 318 160 C 380 172 430 214 438 280 C 444 330 422 376 366 388 C 314 398 214 400 156 392 C 120 386 104 368 96 340 Z" fill="url(#stone)"/>
-  <!-- zrnitost kamene -->
-  <g fill="#6f786f" fill-opacity=".35">
-    <circle cx="160" cy="300" r="5"/><circle cx="188" cy="348" r="4"/><circle cx="372" cy="330" r="5"/>
-    <circle cx="396" cy="262" r="3.5"/><circle cx="330" cy="366" r="3.5"/><circle cx="142" cy="352" r="3"/>
-    <circle cx="352" cy="214" r="3"/>
-  </g>
-  <!-- odlesk -->
-  <path d="M146 250 C 166 216 202 194 248 184" stroke="#ffffff" stroke-opacity=".7" stroke-width="13" stroke-linecap="round" fill="none"/>
-  <!-- vyryté srdce: stín + zlatá výplň -->
-  <path d="M266 344 C 236 322 216 304 216 281 C 216 265 228 253 243 253 C 253 253 261 258 266 267 C 271 258 279 253 289 253 C 304 253 316 265 316 281 C 316 304 296 322 266 344 Z" fill="#6f5320" fill-opacity=".45" transform="translate(0 -3)"/>
-  <path d="M266 344 C 236 322 216 304 216 281 C 216 265 228 253 243 253 C 253 253 261 258 266 267 C 271 258 279 253 289 253 C 304 253 316 265 316 281 C 316 304 296 322 266 344 Z" fill="#d99a32" transform="translate(0 1)"/>
+  <g transform="translate(0 -18)">
+  <ellipse cx="256" cy="380" rx="200" ry="16" fill="#0f2f29" fill-opacity=".5"/>
+  <!-- hranatý, plochý kámen: horní plocha + přední hrana -->
+  <path d="M70 262 L 120 196 L 250 172 L 392 186 L 446 246 L 428 290 L 96 300 Z" fill="url(#top)"/>
+  <path d="M70 262 L 96 300 L 428 290 L 446 246 L 452 312 L 410 372 L 116 376 L 64 326 Z" fill="url(#front)"/>
+  <path d="M96 300 L 428 290" stroke="#d7dbd2" stroke-opacity=".5" stroke-width="3"/>
+  <path d="M128 210 L 246 188" stroke="#e8ebe4" stroke-opacity=".7" stroke-width="8" stroke-linecap="round"/>
+  <!-- vyryté srdce na přední straně -->
+  <path d="M256 360 C 232 342 216 328 216 310 C 216 298 225 289 237 289 C 245 289 252 293 256 300 C 260 293 267 289 275 289 C 287 289 296 298 296 310 C 296 328 280 342 256 360 Z" fill="none" stroke="#d99a32" stroke-width="10" stroke-linejoin="round" transform="translate(256 338) scale(0.72) translate(-256 -324)"/>
   </g>
 </svg>
