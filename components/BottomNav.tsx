@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Archive, House, Mail, MessageCircle, Sun } from "lucide-react";
+import { Archive, CalendarDays, House, Mail, MessageCircle, Sun } from "lucide-react";
 import { motion } from "framer-motion";
 import { useCouple } from "./CoupleProvider";
 import { useUnread } from "@/lib/useUnread";
@@ -10,6 +10,7 @@ const TABS = [
   { href: "/", label: "Domů", Icon: House },
   { href: "/dnes", label: "Dnes", Icon: Sun },
   { href: "/chat", label: "Chat", Icon: MessageCircle },
+  { href: "/kalendar", label: "Kalendář", Icon: CalendarDays },
   { href: "/kapsle", label: "Kapsle", Icon: Mail },
   { href: "/archiv", label: "Archiv", Icon: Archive },
 ];
@@ -26,7 +27,7 @@ export function BottomNav() {
           const badge = href === "/chat" && unread > 0 && !active ? unread : 0;
           return (
             <li key={href} className="flex-1">
-              <Link href={href} className={`relative flex flex-col items-center gap-0.5 py-2.5 text-[11px] font-semibold ${active ? "text-rose" : "text-muted"}`}>
+              <Link href={href} className={`relative flex flex-col items-center gap-0.5 py-2.5 text-[10.5px] font-semibold ${active ? "text-rose" : "text-muted"}`}>
                 {active && <motion.span layoutId="nav-dot" className="absolute top-0 h-1 w-8 rounded-b-full bg-rose" />}
                 <span className="relative">
                   <Icon size={22} strokeWidth={active ? 2.4 : 1.8} />

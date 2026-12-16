@@ -112,3 +112,16 @@ export type Message = {
   image_path: string | null;
   audio_path: string | null;
 };
+
+export type EventKind = "plan" | "together" | "me" | "partner" | "important";
+export type CalEvent = {
+  id: string;
+  title: string;
+  note: string | null;
+  day: string;
+  end_day: string | null;
+  time: string | null;
+  kind: EventKind;
+  created_by: string;
+  created_at: string;
+};

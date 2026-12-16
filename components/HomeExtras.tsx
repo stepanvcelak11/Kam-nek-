@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
-import { CalendarPlus, Clock3, Flame, History, Moon, Phone, Sun, Trash2 } from "lucide-react";
+import { CalendarDays, CalendarPlus, ChevronRight, Clock3, Flame, History, Moon, Phone, Sun, Trash2 } from "lucide-react";
 import { getSupabase } from "@/lib/supabase/client";
 import { addDays, formatCzDate, plural, todayISO } from "@/lib/dates";
 import type { DailyPhoto, Profile } from "@/lib/types";
@@ -8,6 +8,8 @@ import { useRealtime } from "@/lib/useRealtime";
 import { notifyPartner } from "@/lib/push";
 import { g } from "@/lib/grammar";
 import { useCouple } from "./CoupleProvider";
+import Link from "next/link";
+import { eventTime, kindView, lastDay, sortEvents, useEvents } from "@/lib/events";
 import { ErrorText, PrivateImage, Sheet, Spinner, errorMessage } from "./ui";
 
 function useNow(ms = 30_000) {
@@ -304,5 +306,45 @@ export function StreakCard() {
         </p>
       </div>
     </section>
+  );
+}
+
+/** Nejbližší plány ze společného kalendáře. */
+export function PlansCard() {
+  const { me, partner } = useCouple();
+  const { events } = useEvents();
+  const today = todayISO();
+  const next = (events ?? []).filter((e) => lastDay(e) >= today).sort(sortEvents).slice(0, 3);
+  return (
+    <Link href="/kalendar" className="card block">
+      <div className="mb-2 flex items-center justify-between">
+        <h2 className="section-title mb-0">
+          <CalendarDays size={20} className="text-rose" /> Plány
+        </h2>
+        <ChevronRight size={18} className="text-muted" />
+      </div>
+      {events === null ? (
+        <div className="h-10 animate-pulse rounded-2xl bg-sand" />
+      ) : next.length === 0 ? (
+        <p className="text-sm text-muted">Kalendář je zatím prázdný. Klepni a naplánujte si něco.</p>
+      ) : (
+        <ul className="space-y-1.5">
+          {next.map((e) => {
+            const k = kindView(e, me, partner);
+            const t = eventTime(e);
+            return (
+              <li key={e.id} className="flex items-center gap-2.5 text-sm">
+                <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: k.color }} />
+                <span className="w-16 shrink-0 text-xs font-semibold text-muted first-letter:uppercase">
+                  {e.day <= today ? "Dnes" : formatCzDate(e.day, { weekday: "short", day: "numeric", month: "numeric" })}
+                </span>
+                <span className="min-w-0 flex-1 truncate">{e.title}</span>
+                {t && <span className="shrink-0 text-xs text-muted">{t}</span>}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </Link>
   );
 }

@@ -15,7 +15,7 @@ import { ErrorText, PrivateImage, Sheet, Spinner, errorMessage } from "@/compone
 import { QuickStatus } from "@/components/QuickStatus";
 import { statusByKey } from "@/lib/statuses";
 import { notifyPartner } from "@/lib/push";
-import { CallsCard, ClockCard, MemoryCard, StreakCard } from "@/components/HomeExtras";
+import { CallsCard, ClockCard, MemoryCard, PlansCard, StreakCard } from "@/components/HomeExtras";
 
 type Shown = {
   photo: string | null;
@@ -86,6 +86,7 @@ export function HomeScreen() {
 
       <ClockCard />
       <CallsCard />
+      <PlansCard />
       <Progress />
       <StreakCard />
 

@@ -2,7 +2,7 @@
 
 Soukromá PWA pro dva na dobu odloučení: domovská nástěnka (nejnovější fotka + vzkaz),
 rychlé stavy („Jsem v pořádku“, „Teď nemám čas“…), chat s fotkami a hlasovkami,
-fotka dne, otázka dne, plánovač hovorů, hodiny u druhého, série dní, vzpomínky,
+fotka dne, otázka dne, společný kalendář, plánovač hovorů, hodiny u druhého, série dní, vzpomínky,
 časové kapsle, wishlist, archiv s mozaikou, upozornění na mobil a tmavý režim.
 Next.js 16 + Supabase.
 
@@ -19,7 +19,8 @@ Next.js 16 + Supabase.
    → **Run**. Tím se založí oba účty, propojí se a nastaví se období.
    Přihlašuje se **jménem** (bez háčků, malými písmeny nevadí) a heslem, žádný e-mail.
 3. **Aktualizace:** u už založeného projektu stačí v SQL Editoru jednou spustit celý
-   `supabase/update-2.sql` (dá se spustit i opakovaně, nic nesmaže).
+   `supabase/update-2.sql` a pak `supabase/update-3.sql` (kalendář). Dají se spustit
+   i opakovaně, nic nesmažou.
 4. **Project Settings → API Keys**: zkopíruj *Project URL* a *anon / publishable* klíč.
 
 ### 2. Spuštění na počítači (volitelné)
